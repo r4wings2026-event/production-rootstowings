@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none" role="img" aria-label="Warm botanical community placeholder backdrop">
+  <rect width="1600" height="900" fill="#1F3A2D"/>
+  <circle cx="1260" cy="240" r="380" fill="#294B3B"/>
+  <circle cx="320" cy="720" r="340" fill="#294B3B"/>
+  <path d="M980 900C1030 640 1240 460 1600 430V900H980Z" fill="#A6B89B" fill-opacity="0.16"/>
+  <path d="M0 780C280 650 560 720 820 900H0V780Z" fill="#D9876A" fill-opacity="0.18"/>
+  <circle cx="1180" cy="360" r="110" fill="#D9876A" fill-opacity="0.22"/>
+  <circle cx="1320" cy="430" r="72" fill="#E8C07D" fill-opacity="0.18"/>
+  <g transform="translate(1060, 260) scale(5)" opacity="0.14">
+    <path d="M17 56.5C24.5 55.5 29.5 52 32 46" stroke="#FAF7F0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M47 56.5C39.5 55.5 34.5 52 32 46" stroke="#FAF7F0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 34V57" stroke="#FAF7F0" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M29.5 33C22 27.5 14 21 8.5 13C16.5 16.5 24 23 30.5 30.5Z" fill="#FAF7F0"/>
+    <path d="M28 37.5C20.5 34.5 13.5 29.5 9.5 23C16.5 24.5 23 29 28.5 35Z" fill="#FAF7F0"/>
+    <path d="M34.5 33C42 27.5 50 21 55.5 13C47.5 16.5 40 23 33.5 30.5Z" fill="#FAF7F0"/>
+    <path d="M36 37.5C43.5 34.5 50.5 29.5 54.5 23C47.5 24.5 41 29 35.5 35Z" fill="#FAF7F0"/>
+    <circle cx="27.5" cy="14" r="4.6" fill="#FAF7F0"/>
+    <circle cx="37.8" cy="18" r="3.3" fill="#FAF7F0"/>
+  </g>
+  <text x="1552" y="868" text-anchor="end" fill="#FAF7F0" fill-opacity="0.45" font-family="system-ui, sans-serif" font-size="14" letter-spacing="1">Placeholder image</text>
+</svg>

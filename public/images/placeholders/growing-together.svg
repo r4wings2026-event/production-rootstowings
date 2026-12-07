@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Growing Together placeholder illustration">
+  <rect width="800" height="600" fill="#FAF7F0"/>
+  <circle cx="380" cy="300" r="210" fill="#F3EEE3"/>
+  <circle cx="480" cy="230" r="130" fill="#D9876A" fill-opacity="0.24"/>
+  <circle cx="300" cy="340" r="110" fill="#A6B89B" fill-opacity="0.32"/>
+  <g transform="translate(340, 230) scale(1.9)" opacity="0.22">
+    <path d="M17 56.5C24.5 55.5 29.5 52 32 46" stroke="#294B3B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M47 56.5C39.5 55.5 34.5 52 32 46" stroke="#294B3B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 34V57" stroke="#294B3B" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="27.5" cy="14" r="4.6" fill="#D9876A"/>
+    <circle cx="37.8" cy="18" r="3.3" fill="#D9876A"/>
+  </g>
+  <text x="772" y="574" text-anchor="end" fill="#5E655C" fill-opacity="0.65" font-family="system-ui, sans-serif" font-size="13">Placeholder image</text>
+</svg>

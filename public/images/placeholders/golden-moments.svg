@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Golden Moments placeholder illustration">
+  <rect width="800" height="600" fill="#F3EEE3"/>
+  <circle cx="400" cy="260" r="185" fill="#E8C07D" fill-opacity="0.36"/>
+  <path d="M0 470C220 410 430 480 800 390V600H0V470Z" fill="#A6B89B" fill-opacity="0.34"/>
+  <g transform="translate(340, 225) scale(1.9)" opacity="0.22">
+    <path d="M32 34V57" stroke="#294B3B" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M29.5 33C22 27.5 14 21 8.5 13C16.5 16.5 24 23 30.5 30.5Z" fill="#294B3B"/>
+    <path d="M34.5 33C42 27.5 50 21 55.5 13C47.5 16.5 40 23 33.5 30.5Z" fill="#294B3B"/>
+    <circle cx="27.5" cy="14" r="4.6" fill="#294B3B"/>
+  </g>
+  <text x="772" y="574" text-anchor="end" fill="#5E655C" fill-opacity="0.65" font-family="system-ui, sans-serif" font-size="13">Placeholder image</text>
+</svg>
