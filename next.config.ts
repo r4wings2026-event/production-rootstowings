@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    cpus: 1,
     turbopackPluginRuntimeStrategy: "workerThreads",
     serverActions: {
       bodySizeLimit: "8mb",

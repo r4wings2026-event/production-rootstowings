@@ -1,10 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { sendRegistrationNotification } from "@/lib/notifications";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import {
+  buildRegistrationSchema,
   contactMessageSchema,
   newsletterSchema,
 } from "@/lib/validation/schemas";
+import type { EventRow } from "@/types/database";
 
 export interface ActionResult<T = unknown> {
   ok: boolean;
@@ -120,5 +124,175 @@ export async function submitContactMessage(
   return {
     ok: true,
     message: "Thank you for writing to us! Our team will get back to you warmly.",
+  };
+}
+
+export interface RegistrationConfirmation {
+  registrationId: string;
+  referenceCode: string;
+  status: "confirmed" | "waitlisted";
+}
+
+function mapRegistrationError(errorMessage: string): string {
+  if (errorMessage.includes("DUPLICATE")) {
+    return "An active registration already exists for this email address on this event.";
+  }
+  if (errorMessage.includes("FULL")) {
+    return "This gathering has reached full capacity and waitlist is not enabled.";
+  }
+  if (errorMessage.includes("REGISTRATION_CLOSED")) {
+    return "Registration for this event has closed.";
+  }
+  if (errorMessage.includes("REGISTRATION_NOT_OPEN")) {
+    return "Registration for this event has not opened yet.";
+  }
+  if (errorMessage.includes("REGISTRATION_DISABLED")) {
+    return "Online registration is currently disabled for this event.";
+  }
+  if (errorMessage.includes("EVENT_PAST")) {
+    return "This event has already taken place.";
+  }
+  if (errorMessage.includes("EVENT_NOT_FOUND")) {
+    return "This event could not be found or is no longer open.";
+  }
+  if (errorMessage.includes("CONSENT_REQUIRED")) {
+    return "Please accept the privacy policy to complete your registration.";
+  }
+  return "We could not complete your registration right now. Please try again.";
+}
+
+export async function registerForEvent(
+  eventId: string,
+  payload: unknown
+): Promise<ActionResult<RegistrationConfirmation>> {
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      message: "Event registration requires a connected Supabase backend.",
+    };
+  }
+
+  // Honeypot check
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "website" in payload &&
+    String((payload as { website?: string }).website || "").trim().length > 0
+  ) {
+    return {
+      ok: true,
+      message: "Registration received.",
+      data: {
+        registrationId: "ignored",
+        referenceCode: "RTW00000",
+        status: "confirmed",
+      },
+    };
+  }
+
+  const nowIso = new Date().toISOString();
+  const { data: event, error: eventErr } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", eventId)
+    .in("status", ["published", "completed"])
+    .or(`publish_at.is.null,publish_at.lte.${nowIso}`)
+    .maybeSingle<EventRow>();
+
+  if (eventErr || !event) {
+    return {
+      ok: false,
+      message: "This event could not be found or is no longer available.",
+    };
+  }
+
+  const remaining =
+    event.max_attendees !== null
+      ? Math.max(0, event.max_attendees - event.seats_taken)
+      : undefined;
+
+  const maxAllowedAttendees =
+    !event.allow_waitlist && remaining !== undefined
+      ? Math.max(1, remaining)
+      : 20;
+
+  const schema = buildRegistrationSchema(event.registration_questions || [], {
+    isChildEvent: event.is_child_event,
+    maxAllowedAttendees,
+  });
+
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message:
+        parsed.error.issues[0]?.message ||
+        "Please check the highlighted registration fields.",
+    };
+  }
+
+  const data = parsed.data;
+  const trimmedParticipants = data.participants
+    .slice(0, data.attendees_count)
+    .map((p) => ({
+      name: p.name.trim(),
+      age: (p.age || "").trim(),
+    }));
+
+  // TODO: When event.price_cents > 0 is enabled in a future release,
+  // create a pending payment intent and redirect to checkout before confirming.
+
+  const { data: rpcRows, error: rpcErr } = await supabase.rpc(
+    "register_for_event",
+    {
+      p_event_id: event.id,
+      p_full_name: data.full_name,
+      p_email: data.email,
+      p_phone: data.phone,
+      p_attendees: data.attendees_count,
+      p_registrant_type: data.registrant_type,
+      p_participants: trimmedParticipants,
+      p_answers: data.answers || {},
+      p_consent: data.consent,
+    }
+  );
+
+  if (rpcErr || !rpcRows || !Array.isArray(rpcRows) || rpcRows.length === 0) {
+    return {
+      ok: false,
+      message: mapRegistrationError(rpcErr?.message || ""),
+    };
+  }
+
+  const row = rpcRows[0] as {
+    registration_id: string;
+    reference_code: string;
+    status: "confirmed" | "waitlisted";
+  };
+
+  await sendRegistrationNotification({
+    eventTitle: event.title,
+    eventDate: event.event_date,
+    attendeeName: data.full_name,
+    attendeeEmail: data.email,
+    referenceCode: row.reference_code,
+    status: row.status,
+  });
+
+  revalidatePath(`/events/${event.slug}`);
+  revalidatePath("/events");
+
+  return {
+    ok: true,
+    message:
+      row.status === "waitlisted"
+        ? "You have been added to the waitlist."
+        : "Your registration is confirmed!",
+    data: {
+      registrationId: row.registration_id,
+      referenceCode: row.reference_code,
+      status: row.status,
+    },
   };
 }
