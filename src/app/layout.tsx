@@ -6,6 +6,9 @@ import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
   title: {
     default: "Roots to Wings Club",
     template: "%s | Roots to Wings Club",

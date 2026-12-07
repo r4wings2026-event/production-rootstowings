@@ -91,7 +91,7 @@ export function buildRegistrationSchema(
       if (options.isChildEvent || val.registrant_type === "guardian") {
         if (val.participants.length < val.attendees_count) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["participants"],
             message: "Please enter details for each child/participant.",
           });
@@ -100,7 +100,7 @@ export function buildRegistrationSchema(
         for (let i = 0; i < val.attendees_count; i += 1) {
           if (!val.participants[i]?.name?.trim()) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: "custom",
               path: ["participants", i, "name"],
               message: "Participant name is required.",
             });
