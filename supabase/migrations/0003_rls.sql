@@ -1,5 +1,19 @@
 -- 0003_rls.sql
--- Row Level Security policies for Roots to Wings Club
+-- Row Level Security policies and explicit role grants for Roots to Wings Club
+
+grant usage on schema public to anon, authenticated;
+
+grant select on
+  public.event_categories,
+  public.events,
+  public.event_images,
+  public.testimonials,
+  public.impact_stats,
+  public.site_settings,
+  public.instagram_posts
+to anon;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
 
 alter table public.admin_users enable row level security;
 alter table public.event_categories enable row level security;

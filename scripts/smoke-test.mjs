@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const adminEmail = process.env.SMOKE_ADMIN_EMAIL;
+const adminPassword = process.env.SMOKE_ADMIN_PASSWORD;
 
-if (!supabaseUrl || !anonKey || !serviceKey) {
+if (!supabaseUrl || !anonKey) {
   console.error(
-    "Missing NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, or SUPABASE_SERVICE_ROLE_KEY."
+    "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY."
   );
   process.exit(1);
 }
@@ -15,9 +20,28 @@ if (!supabaseUrl || !anonKey || !serviceKey) {
 const anon = createClient(supabaseUrl, anonKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
-const admin = createClient(supabaseUrl, serviceKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+
+async function getPrivilegedClient() {
+  if (serviceKey) {
+    return createClient(supabaseUrl, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+  }
+  if (adminEmail && adminPassword) {
+    const client = createClient(supabaseUrl, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { error } = await client.auth.signInWithPassword({
+      email: adminEmail,
+      password: adminPassword,
+    });
+    if (error) throw error;
+    return client;
+  }
+  throw new Error(
+    "Provide either SUPABASE_SERVICE_ROLE_KEY or SMOKE_ADMIN_EMAIL + SMOKE_ADMIN_PASSWORD."
+  );
+}
 
 function dateOffset(days) {
   const d = new Date();
@@ -26,19 +50,33 @@ function dateOffset(days) {
 }
 
 async function main() {
+  const admin = await getPrivilegedClient();
   const suffix = Date.now().toString(36);
   const createdEventIds = [];
+  const createdStoragePaths = [];
 
   try {
-    console.log("1. Checking RLS blocks anon reads on private tables...");
-    const { data: regRows } = await anon.from("registrations").select("id");
-    assert.equal((regRows || []).length, 0, "Anon must not read registrations");
+    console.log("1. Checking RLS & privileges block anon reads on private tables...");
+    const regCheck = await anon.from("registrations").select("id");
+    assert.equal(
+      (regCheck.data || []).length,
+      0,
+      "Anon must not read registrations"
+    );
 
-    const { data: adminRows } = await anon.from("admin_users").select("id");
-    assert.equal((adminRows || []).length, 0, "Anon must not read admin_users");
+    const adminCheck = await anon.from("admin_users").select("id");
+    assert.equal(
+      (adminCheck.data || []).length,
+      0,
+      "Anon must not read admin_users"
+    );
 
-    const { data: msgRows } = await anon.from("contact_messages").select("id");
-    assert.equal((msgRows || []).length, 0, "Anon must not read contact_messages");
+    const msgCheck = await anon.from("contact_messages").select("id");
+    assert.equal(
+      (msgCheck.data || []).length,
+      0,
+      "Anon must not read contact_messages"
+    );
 
     console.log("2. Creating temporary draft, published, and closed events...");
     const { data: draftEv, error: draftErr } = await admin
@@ -116,7 +154,15 @@ async function main() {
     assert.ifError(r1.error);
     assert.equal(r1.data[0].status, "confirmed");
 
-    // Duplicate check
+    // Verify seats_taken trigger updated seats_taken to 1
+    const { data: afterR1 } = await anon
+      .from("events")
+      .select("seats_taken")
+      .eq("id", pubEv.id)
+      .single();
+    assert.equal(afterR1.seats_taken, 1, "seats_taken must increment to 1");
+
+    // Duplicate check (case-insensitive email)
     const rDup = await anon.rpc("register_for_event", {
       p_event_id: pubEv.id,
       p_full_name: "First Guest Again",
@@ -165,11 +211,59 @@ async function main() {
       "Closed registration window must be rejected"
     );
 
-    console.log("All database & RLS smoke assertions PASSED.");
+    console.log("5. Testing Storage 'media' bucket RLS (anon blocked, editor allowed)...");
+    const rawImg = await fs.readFile(
+      path.resolve(process.cwd(), "public/images/placeholders/purpose-sapling.jpg")
+    );
+    const webpBuf = await sharp(rawImg).resize(400).webp({ quality: 75 }).toBuffer();
+    const testPath = `events/smoke-${suffix}.webp`;
+
+    const anonUp = await anon.storage
+      .from("media")
+      .upload(testPath, webpBuf, { contentType: "image/webp" });
+    assert.ok(anonUp.error, "Anon upload to media bucket must be rejected");
+
+    const adminUp = await admin.storage
+      .from("media")
+      .upload(testPath, webpBuf, { contentType: "image/webp" });
+    assert.ifError(adminUp.error);
+    createdStoragePaths.push(testPath);
+
+    const { data: imgRow, error: imgDbErr } = await admin
+      .from("event_images")
+      .insert({
+        event_id: pubEv.id,
+        storage_path: testPath,
+        thumb_path: testPath,
+        caption: "Smoke test photo",
+        is_published: true,
+        show_in_gallery: true,
+        is_sample: true,
+      })
+      .select("id")
+      .single();
+    if (imgDbErr) throw imgDbErr;
+
+    const { data: anonGallery } = await anon
+      .from("event_images")
+      .select("id")
+      .eq("id", imgRow.id);
+    assert.equal(
+      (anonGallery || []).length,
+      1,
+      "Published gallery image must be visible to anon"
+    );
+
+    await admin.from("event_images").delete().eq("id", imgRow.id);
+
+    console.log("All database, Storage, RPC, and RLS smoke assertions PASSED.");
   } finally {
+    if (createdStoragePaths.length > 0) {
+      await admin.storage.from("media").remove(createdStoragePaths);
+    }
     if (createdEventIds.length > 0) {
       await admin.from("events").delete().in("id", createdEventIds);
-      console.log("Cleaned up temporary smoke test rows.");
+      console.log("Cleaned up temporary smoke test rows and storage files.");
     }
   }
 }

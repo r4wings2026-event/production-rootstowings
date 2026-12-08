@@ -12,7 +12,7 @@ as $$
   select exists (
     select 1
     from public.admin_users
-    where id = auth.uid()
+    where id = (select auth.uid())
   );
 $$;
 
@@ -26,7 +26,7 @@ as $$
   select exists (
     select 1
     from public.admin_users
-    where id = auth.uid()
+    where id = (select auth.uid())
       and role in ('owner', 'editor')
   );
 $$;
@@ -41,7 +41,7 @@ as $$
   select exists (
     select 1
     from public.admin_users
-    where id = auth.uid()
+    where id = (select auth.uid())
       and role = 'owner'
   );
 $$;

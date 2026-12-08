@@ -143,23 +143,23 @@ export function AdminShell({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-sage/35 bg-white/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 sm:gap-4 border-b border-sage/35 bg-white/90 backdrop-blur-sm px-3 sm:px-6 lg:px-8 py-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open admin menu"
-              className="lg:hidden rounded-xl p-2 text-forest hover:bg-paper cursor-pointer"
+              className="lg:hidden rounded-xl p-2 text-forest hover:bg-paper cursor-pointer shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-medium text-muted hidden sm:inline">
+            <span className="text-sm font-medium text-muted truncate hidden sm:inline">
               Roots to Wings Content Studio
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs sm:text-sm text-charcoal truncate max-w-[180px] sm:max-w-none">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <span className="hidden md:inline text-sm text-charcoal truncate max-w-[220px]">
               {userEmail}
             </span>
             <Badge
@@ -176,7 +176,7 @@ export function AdminShell({
             <form action={logoutAdmin}>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full border border-sage/50 px-3.5 py-1.5 text-xs font-medium text-charcoal hover:bg-paper transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-sage/50 px-3 py-1.5 text-xs font-medium text-charcoal hover:bg-paper transition-colors cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Logout</span>

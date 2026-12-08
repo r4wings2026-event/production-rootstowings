@@ -161,12 +161,12 @@ export function EventsListClient({
           <table className="w-full text-left text-sm">
             <thead className="bg-paper/80 border-b border-sage/35 text-xs font-semibold uppercase tracking-wider text-muted">
               <tr>
-                <th className="px-5 py-3.5">Event</th>
-                <th className="px-5 py-3.5">Date</th>
-                <th className="px-5 py-3.5">Category</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5">Registrations</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th className="px-4 py-3.5">Event</th>
+                <th className="px-4 py-3.5">Date</th>
+                <th className="px-4 py-3.5 hidden xl:table-cell">Category</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5">Seats</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sage/25">
@@ -175,37 +175,39 @@ export function EventsListClient({
                   const badge = getAdminStatusBadge(ev);
                   return (
                     <tr key={ev.id} className="hover:bg-paper/35">
-                      <td className="px-5 py-4">
-                        <Link
-                          href={`/admin/events/${ev.id}`}
-                          className="font-semibold text-forest-deep hover:underline"
-                        >
-                          {ev.title}
-                        </Link>
-                        {ev.is_sample ? (
-                          <Badge tone="honey" className="ml-2">
-                            Sample
-                          </Badge>
-                        ) : null}
-                        <p className="text-xs text-muted mt-0.5">
+                      <td className="px-4 py-3.5 max-w-[260px]">
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/admin/events/${ev.id}`}
+                            className="font-semibold text-forest-deep hover:underline truncate"
+                          >
+                            {ev.title}
+                          </Link>
+                          {ev.is_sample ? (
+                            <Badge tone="honey" className="shrink-0">
+                              Sample
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <p className="text-xs text-muted mt-0.5 truncate">
                           {ev.venue || ev.location || "No venue set"}
                         </p>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap text-charcoal">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-charcoal">
                         {formatEventDate(ev.event_date)}
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap text-charcoal">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-charcoal hidden xl:table-cell">
                         {ev.category?.name || "—"}
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
+                      <td className="px-4 py-3.5 whitespace-nowrap">
                         <Badge tone={badge.tone}>{badge.label}</Badge>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap tabular-nums text-charcoal">
+                      <td className="px-4 py-3.5 whitespace-nowrap tabular-nums text-charcoal">
                         {ev.seats_taken}
                         {ev.max_attendees ? ` / ${ev.max_attendees}` : ""}
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap text-right">
-                        <div className="inline-flex items-center gap-1">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                        <div className="inline-flex items-center gap-0.5">
                           <Link
                             href={`/admin/events/${ev.id}`}
                             title="Edit"
