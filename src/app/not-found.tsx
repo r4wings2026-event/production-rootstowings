@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="min-h-[75vh] flex flex-col items-center justify-center px-6 py-20 text-center bg-ivory">
       <LogoIcon size={56} />
-      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
+      <p className="mt-6 text-xs font-semibold  text-terracotta-deep">
         404 — Page Not Found
       </p>
       <h1 className="mt-2 font-display text-4xl sm:text-5xl font-semibold text-forest-deep">

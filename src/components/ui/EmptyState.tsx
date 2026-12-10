@@ -25,7 +25,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "rounded-3xl border border-sage/45 bg-paper/75 px-6 py-12 text-center max-w-2xl mx-auto",
+        "empty-state rounded-3xl border border-sage/45 bg-paper/75 px-6 py-12 text-center max-w-2xl mx-auto",
         className
       )}
     >

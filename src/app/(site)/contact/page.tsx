@@ -19,9 +19,6 @@ export default async function ContactPage() {
     <section className="py-16 sm:py-24 bg-ivory">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-            Get in Touch
-          </p>
           <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight text-forest-deep">
             We&apos;d Love to Hear From You
           </h1>

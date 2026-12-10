@@ -20,7 +20,7 @@ export function ClosingCtaSection({ cta }: { cta: SiteSettingsMap["cta"] }) {
                 <span>{cta.primaryLabel || "Explore Events"}</span>
                 <ArrowRight className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/contact" variant="terracotta" size="lg">
+              <ButtonLink href="/contact" variant="outline" size="lg">
                 {cta.secondaryLabel || "Get in Touch"}
               </ButtonLink>
             </div>

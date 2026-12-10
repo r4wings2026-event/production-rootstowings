@@ -106,7 +106,7 @@ export function UsersClient({
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-paper/80 border-b border-sage/35 text-xs font-semibold uppercase tracking-wider text-muted">
+            <thead className="bg-paper/80 border-b border-sage/35 text-xs font-semibold r text-muted">
               <tr>
                 <th className="px-5 py-3.5">Administrator</th>
                 <th className="px-5 py-3.5">Role</th>

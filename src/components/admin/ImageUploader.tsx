@@ -75,10 +75,22 @@ export function SingleImageUploader({
 }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = React.useState(false);
+  const [dragging, setDragging] = React.useState(false);
+  const [uploadError, setUploadError] = React.useState("");
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    await handleFile(file);
+  }
+
+  async function handleFile(file: File) {
+    if (disabled || uploading) return;
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) {
+      setUploadError("Choose a JPEG, PNG, WebP, or AVIF image.");
+      return;
+    }
+    setUploadError("");
     setUploading(true);
     try {
       const result = await uploadSingleImage(file, {
@@ -88,7 +100,9 @@ export function SingleImageUploader({
       onChange(result.storagePath);
       toast.success("Image uploaded and optimized.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed.");
+      const message = err instanceof Error ? err.message : "Upload failed.";
+      setUploadError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -98,7 +112,23 @@ export function SingleImageUploader({
   const previewUrl = value ? publicImageUrl(value) : "";
 
   return (
-    <div className="space-y-3">
+    <div
+      className={dragging ? "upload-dropzone is-dragging space-y-3" : "upload-dropzone space-y-3"}
+      aria-busy={uploading}
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!disabled && !uploading) setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragging(false);
+        const file = e.dataTransfer.files[0];
+        if (file) void handleFile(file);
+      }}
+    >
       {previewUrl ? (
         <div className="relative overflow-hidden rounded-2xl border border-sage/40 bg-paper aspect-[16/10]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,6 +152,7 @@ export function SingleImageUploader({
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-sage bg-paper/50 px-4 py-8 text-center">
           <ImagePlus className="h-8 w-8 text-muted" />
           <p className="mt-2 text-xs text-muted">
+            Drop a photograph here, or choose a file below.
             JPEG, PNG, WebP, or AVIF (auto-optimized)
           </p>
         </div>
@@ -149,6 +180,8 @@ export function SingleImageUploader({
         )}
         <span>{uploading ? "Uploading..." : previewUrl ? "Replace Image" : label}</span>
       </button>
+      {uploading ? <p role="status" className="text-sm text-muted">Optimizing and uploading your photograph…</p> : null}
+      {uploadError ? <p role="alert" className="text-sm text-red-700">{uploadError}</p> : null}
     </div>
   );
 }

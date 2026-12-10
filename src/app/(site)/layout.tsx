@@ -13,6 +13,7 @@ export default async function SiteLayout({
 
   return (
     <MotionProvider>
+      <style>{`/* Hallmark · job: join · hero: Stage · posture: restrained · theme: brand (by request) */`}</style>
       <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
         <a
           href="#main-content"

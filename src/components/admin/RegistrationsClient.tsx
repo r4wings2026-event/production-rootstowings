@@ -267,7 +267,7 @@ export function RegistrationsClient({
         >
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-paper/80 border-b border-sage/35 text-xs font-semibold uppercase tracking-wider text-muted">
+              <thead className="bg-paper/80 border-b border-sage/35 text-xs font-semibold r text-muted">
                 <tr>
                   {!disabled ? <th className="px-4 py-3.5 w-10" /> : null}
                   <th className="px-4 py-3.5">Attendee</th>
@@ -324,7 +324,7 @@ export function RegistrationsClient({
                       <td className="px-4 py-3.5">
                         <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-muted">
+                      <td className="px-4 py-3.5 text-xs text-muted">
                         {r.reference_code}
                       </td>
                     </tr>
@@ -348,7 +348,7 @@ export function RegistrationsClient({
           <Card className="lg:col-span-5 p-6 space-y-5 lg:sticky lg:top-20">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-mono text-xs text-muted">
+                <p className="text-xs text-muted">
                   Ref: {activeRow.reference_code}
                 </p>
                 <h2 className="font-display text-xl font-semibold text-forest-deep">
@@ -412,7 +412,7 @@ export function RegistrationsClient({
             ) : null}
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <label className="text-xs font-semibold r text-muted">
                 Attendance Status
               </label>
               <Select
@@ -433,7 +433,7 @@ export function RegistrationsClient({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <label className="text-xs font-semibold r text-muted">
                 Admin Notes
               </label>
               <Textarea

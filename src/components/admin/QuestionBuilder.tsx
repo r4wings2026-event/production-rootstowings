@@ -86,7 +86,7 @@ export function QuestionBuilder({
               className="rounded-2xl border border-sage/45 bg-paper/50 p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                <span className="text-xs font-semibold r text-muted">
                   Question {idx + 1}
                 </span>
                 <div className="flex items-center gap-1">

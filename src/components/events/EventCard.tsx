@@ -30,7 +30,7 @@ export function EventCard({ event }: { event: EventWithCategory }) {
   const timeRange = formatEventTimeRange(event.start_time, event.end_time);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-sage/35 bg-white shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <article className="event-editorial group flex flex-col overflow-hidden">
       <Link
         href={`/events/${event.slug}`}
         className="relative aspect-[16/10] w-full overflow-hidden bg-paper block"
@@ -56,7 +56,7 @@ export function EventCard({ event }: { event: EventWithCategory }) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col py-6">
         <div className="flex items-center justify-between gap-2">
           <Badge tone={STATUS_TONE[regStatus.state]}>{regStatus.label}</Badge>
           {event.is_featured ? (

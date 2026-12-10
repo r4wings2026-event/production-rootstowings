@@ -152,6 +152,7 @@ export function SortableEventPhotos({
   const [images, setImages] = React.useState<EventImageRow[]>(initialImages);
   const [uploading, setUploading] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState("");
+  const [dragging, setDragging] = React.useState(false);
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
   const [deleting, setDeleting] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -159,7 +160,7 @@ export function SortableEventPhotos({
   const sensors = useSensors(useSensor(PointerSensor));
 
   async function handleFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
+    if (disabled || uploading || !files || files.length === 0) return;
     setUploading(true);
     const list = Array.from(files);
     try {
@@ -232,13 +233,19 @@ export function SortableEventPhotos({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-dashed border-sage bg-paper/50 p-6">
+      <div
+        className={`upload-dropzone flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-sage bg-paper/50 p-6 ${dragging ? "is-dragging" : ""}`}
+        aria-busy={uploading}
+        onDragOver={(e) => { e.preventDefault(); if (!disabled && !uploading) setDragging(true); }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); void handleFiles(e.dataTransfer.files); }}
+      >
         <div>
           <h3 className="font-display text-lg font-semibold text-forest-deep">
             Event Photographs
           </h3>
           <p className="text-xs text-muted mt-1">
-            Upload multiple photos, drag to reorder, and add captions. Published
+            Drop photos here or choose files, then drag to reorder and add captions. Published
             photos appear on the public gallery and completed event page.
           </p>
         </div>
@@ -268,6 +275,7 @@ export function SortableEventPhotos({
           </Button>
         </div>
       </div>
+      {uploading ? <p role="status" className="text-sm text-muted">{uploadProgress}</p> : null}
 
       {images.length > 0 ? (
         <DndContext

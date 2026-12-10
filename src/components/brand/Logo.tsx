@@ -11,9 +11,9 @@ export function LogoIcon({
   tone = "color",
   size = 40,
 }: LogoIconProps) {
-  const strokeColor = tone === "light" ? "#FAF7F0" : "#294B3B";
+  const strokeColor = tone === "light" ? "var(--color-ivory)" : "var(--color-forest)";
   const accentColor =
-    tone === "light" ? "#FAF7F0" : tone === "dark" ? "#294B3B" : "#D9876A";
+    tone === "light" ? "var(--color-ivory)" : tone === "dark" ? "var(--color-forest)" : "var(--color-terracotta)";
 
   return (
     <svg
@@ -130,7 +130,7 @@ export function Logo({
         </span>
         <span
           className={cn(
-            "mt-1 text-[10px] font-semibold uppercase tracking-[0.26em]",
+            "mt-1 text-xs font-semibold ",
             subtitleColor
           )}
         >

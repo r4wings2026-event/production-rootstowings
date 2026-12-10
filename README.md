@@ -1,5 +1,8 @@
 # Roots to Wings Club
 
+Repository layout and publishing instructions: [Repository guide](docs/REPOSITORY.md).
+Contributor setup and checks: [Contributing](CONTRIBUTING.md).
+
 A production-ready community website and private content studio built for **Roots to Wings Club** — an intergenerational community organization creating joyful, inclusive, educational, and memorable experiences for children, expecting mothers, families, and senior citizens.
 
 ## Highlights

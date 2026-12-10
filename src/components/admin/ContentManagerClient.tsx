@@ -76,7 +76,7 @@ export function ContentManagerClient({
         </div>
 
         <ButtonLink href="/admin/categories" variant="outline" size="md" className="shrink-0">
-          Manage Audience Categories →
+          Manage Audience Categories
         </ButtonLink>
       </div>
 

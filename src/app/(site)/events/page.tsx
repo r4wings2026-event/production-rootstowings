@@ -48,9 +48,6 @@ export default async function EventsPage({
     <section className="py-14 sm:py-20 bg-ivory flex-1">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-            Gatherings &amp; Workshops
-          </p>
           <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight text-forest-deep">
             Our Events
           </h1>

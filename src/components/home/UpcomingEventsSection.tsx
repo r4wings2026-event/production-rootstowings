@@ -27,13 +27,10 @@ export function UpcomingEventsSection({
   }, [events, selectedSlug]);
 
   return (
-    <section className="py-20 sm:py-24 bg-ivory">
+    <section className="gatherings-section py-20 sm:py-24 bg-ivory">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-              Upcoming Gatherings
-            </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-forest-deep">
               Join Us Around the Table
             </h2>
@@ -56,6 +53,7 @@ export function UpcomingEventsSection({
           >
             <button
               type="button"
+              aria-pressed={selectedSlug === "all"}
               onClick={() => setSelectedSlug("all")}
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
@@ -70,6 +68,7 @@ export function UpcomingEventsSection({
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={selectedSlug === cat.slug}
                 onClick={() => setSelectedSlug(cat.slug)}
                 className={cn(
                   "rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
@@ -86,7 +85,7 @@ export function UpcomingEventsSection({
 
         <div className="mt-10">
           {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div className="event-feature-grid grid grid-cols-1 md:grid-cols-2 gap-7">
               {filtered.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
@@ -119,7 +118,8 @@ export function UpcomingEventsSection({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setSelectedSlug("all")}
+                    aria-pressed={selectedSlug === "all"}
+              onClick={() => setSelectedSlug("all")}
                     className="rounded-full bg-forest px-5 py-2.5 text-sm font-medium text-ivory hover:bg-forest-deep cursor-pointer"
                   >
                     Show All Upcoming Events

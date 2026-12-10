@@ -94,6 +94,7 @@ export function AdminShell({
               key={item.href}
               href={item.href}
               onClick={() => setDrawerOpen(false)}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
                 active
@@ -122,7 +123,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen flex bg-ivory text-charcoal">
+    <div className="admin-studio min-h-screen flex bg-ivory text-charcoal">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
@@ -143,7 +144,7 @@ export function AdminShell({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 sm:gap-4 border-b border-sage/35 bg-white/90 backdrop-blur-sm px-3 sm:px-6 lg:px-8 py-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 sm:gap-4 border-b border-sage/35 bg-ivory px-3 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"

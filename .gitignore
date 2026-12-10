@@ -40,3 +40,29 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local design verification output
+.headroom-cache/
+.hallmark-*.log
+
+# Local agent tooling (shared design guidance lives in design.md and docs/)
+/.agents/
+/.claude/
+/.codex/
+/.hallmark/
+/skills-lock.json
+
+# Local credentials and editor state
+/.aws/
+/.vscode/
+/.idea/
+Thumbs.db
+Desktop.ini
+*.key
+*.p12
+*.pfx
+
+# Temporary exports and archives
+/tmp/
+/temp/
+*.zip

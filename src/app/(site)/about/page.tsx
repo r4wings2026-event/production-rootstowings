@@ -22,7 +22,7 @@ export default async function AboutPage() {
     getHomepageCategories(),
   ]);
 
-  const aboutImage = publicImageUrl(settings.about.image, PLACEHOLDER_IMAGES.about);
+  const aboutImage = publicImageUrl(settings.about.image?.includes("/placeholders/") ? "/images/community/photo-8284b1bcd0-1920.jpg" : settings.about.image, PLACEHOLDER_IMAGES.about);
   const cleanStory = sanitizeEditorialHtml(settings.about.story);
 
   return (
@@ -31,9 +31,6 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <FadeIn className="lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-                About Roots to Wings Club
-              </p>
               <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.1] text-forest-deep">
                 {settings.about.headline}
               </h1>
@@ -51,7 +48,7 @@ export default async function AboutPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={aboutImage}
-                  alt={settings.about.imageAlt || "Roots to Wings Club community"}
+                  alt={settings.about.image?.includes("/placeholders/") ? "Children resting their hands on their grandmother's hand" : settings.about.imageAlt || "Roots to Wings Club community"}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -64,9 +61,6 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <FadeIn className="rounded-3xl border border-sage/35 bg-ivory p-8 sm:p-10 shadow-[var(--shadow-card)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-                Direction
-              </p>
               <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-forest-deep">
                 {settings.mission.missionTitle}
               </h2>
@@ -79,7 +73,7 @@ export default async function AboutPage() {
               delay={0.1}
               className="rounded-3xl border border-sage/35 bg-forest text-ivory p-8 sm:p-10 shadow-[var(--shadow-card)]"
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sage">
+              <p className="text-xs font-semibold  text-sage">
                 Horizon
               </p>
               <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-ivory">

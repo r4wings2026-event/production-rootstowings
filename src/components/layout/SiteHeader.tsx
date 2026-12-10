@@ -19,7 +19,7 @@ const NAV_LINKS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+
   const [scrolled, setScrolled] = React.useState(false);
   const [openForPathname, setOpenForPathname] = React.useState<string | null>(
     null
@@ -77,23 +77,23 @@ export function SiteHeader() {
     };
   }, [menuOpen, setMenuOpen]);
 
-  const overDarkHero = isHome && !scrolled && !menuOpen;
+  const overDarkHero = false;
 
   return (
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 transition-all duration-300",
+          "site-header sticky top-0 z-40 transition-colors duration-300",
           overDarkHero
             ? "bg-forest-deep/92 text-ivory border-b border-ivory/10 py-4"
-            : "bg-ivory/95 text-charcoal border-b border-sage/35 shadow-[0_6px_24px_-16px_rgba(48,53,47,0.2)] py-3"
+            : "bg-ivory text-charcoal py-5"
         )}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             aria-label="Roots to Wings Club home"
-            className="rounded-xl focus-visible:outline-none"
+            className="rounded-xl"
           >
             <Logo
               variant="horizontal"

@@ -14,7 +14,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
   );
 
   return (
-    <footer className="bg-forest-deep text-ivory mt-auto">
+    <footer className="community-footer bg-forest-deep text-ivory mt-auto">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand */}
@@ -63,7 +63,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
 
           {/* Navigation */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
+            <h3 className="text-xs font-semibold  text-sage">
               Explore
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ivory/85">
@@ -117,7 +117,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
 
           {/* Contact */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
+            <h3 className="text-xs font-semibold  text-sage">
               Connect
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-ivory/85">
@@ -158,7 +158,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
                     href="/contact"
                     className="inline-flex items-center gap-2 text-ivory/85 hover:text-ivory underline underline-offset-4"
                   >
-                    Send us a message
+                    Write to us
                   </Link>
                 </li>
               )}
@@ -197,6 +197,8 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
           </div>
         </div>
       </div>
-    </footer>
+    <div className="photo-credits editorial-container" data-credits>
+        Photography stand-ins: <a href="https://commons.wikimedia.org/wiki/File:%D7%99%D7%93%D7%99%D7%99%D7%9D_%D7%A9%D7%9C_%D7%99%D7%9C%D7%93%D7%99%D7%9D_%D7%A2%D7%9C_%D7%99%D7%93_%D7%A9%D7%9C_%D7%A1%D7%91%D7%AA%D7%90.jpg">Hlmb</a> (CC BY-SA 4.0). Sapling photograph: <a href="/images/placeholders/CREDITS.md">Unsplash</a>. These are not photographs of club events.
+      </div></footer>
   );
 }

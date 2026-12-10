@@ -27,6 +27,8 @@ import { Field, Switch } from "@/components/ui/Field";
 import { Input, Select, Textarea } from "@/components/ui/FormInputs";
 import { cn } from "@/lib/utils/cn";
 import { toSlug } from "@/lib/utils/slug";
+import { publicImageUrl } from "@/lib/utils/images";
+import { formatEventDate, formatEventTimeRange } from "@/lib/utils/dates";
 import {
   createInlineCategory,
   saveEvent,
@@ -852,6 +854,27 @@ export function EventEditor({
 
           {/* Right Sidebar */}
           <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
+            <Card className="draft-preview overflow-hidden">
+              <div className="p-5 border-b border-sage/35">
+                <h2>Live event preview</h2>
+                <p className="mt-1 text-xs text-muted">Your edits appear here before you save.</p>
+              </div>
+              {coverImagePath ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={publicImageUrl(coverImagePath)} alt={coverImageAlt || "Event cover preview"} className="aspect-[16/10] w-full object-cover" />
+              ) : null}
+              <div className="p-5 space-y-4" aria-live="polite" aria-atomic="true">
+                {categoryId ? <p className="text-xs text-muted">{categories.find((category) => category.id === categoryId)?.name}</p> : null}
+                <h3 className="draft-preview-title">{title || "Your event title"}</h3>
+                {shortDescription ? <p className="text-sm text-muted leading-relaxed">{shortDescription}</p> : null}
+                <div className="text-sm text-forest space-y-1">
+                  {eventDate ? <p>{formatEventDate(eventDate)}</p> : null}
+                  {startTime ? <p>{formatEventTimeRange(startTime, endTime || null)}</p> : null}
+                  {venue || location ? <p>{[venue, location].filter(Boolean).join(", ")}</p> : null}
+                </div>
+                <p className="text-xs text-muted">{registrationEnabled ? "Registration enabled" : "Registration disabled"}{maxAttendees ? `, capacity ${maxAttendees}` : ""}</p>
+              </div>
+            </Card>
             <Card className="p-6 space-y-5">
               <h2 className="font-display text-lg font-semibold text-forest-deep">
                 Publishing

@@ -90,7 +90,7 @@ export default async function AdminOverviewPage() {
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <Card className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-xs font-semibold r text-muted">
             Total Events
           </p>
           <p className="mt-2 font-display text-4xl font-semibold text-forest-deep">
@@ -98,7 +98,7 @@ export default async function AdminOverviewPage() {
           </p>
         </Card>
         <Card className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-xs font-semibold r text-muted">
             Upcoming Published
           </p>
           <p className="mt-2 font-display text-4xl font-semibold text-forest">
@@ -106,7 +106,7 @@ export default async function AdminOverviewPage() {
           </p>
         </Card>
         <Card className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-xs font-semibold r text-muted">
             Completed Events
           </p>
           <p className="mt-2 font-display text-4xl font-semibold text-terracotta-deep">
@@ -114,7 +114,7 @@ export default async function AdminOverviewPage() {
           </p>
         </Card>
         <Card className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-xs font-semibold r text-muted">
             Total Registrations
           </p>
           <p className="mt-2 font-display text-4xl font-semibold text-charcoal">

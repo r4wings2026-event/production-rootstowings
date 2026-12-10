@@ -29,9 +29,6 @@ export default async function ImpactPage() {
     <>
       <section className="py-14 sm:py-20 bg-ivory border-b border-sage/25">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-            Community Impact
-          </p>
           <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight text-forest-deep">
             Every Shared Moment Counts
           </h1>
@@ -48,9 +45,6 @@ export default async function ImpactPage() {
       <section className="py-20 bg-paper/65 border-t border-sage/25">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-              Completed Gatherings
-            </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-forest-deep">
               Experiences We Have Shared
             </h2>

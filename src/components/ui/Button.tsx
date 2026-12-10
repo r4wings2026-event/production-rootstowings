@@ -18,7 +18,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     "bg-paper text-forest hover:bg-sage-soft border border-sage/50 focus-visible:ring-forest",
   terracotta:
-    "bg-terracotta text-ivory hover:bg-terracotta-deep shadow-sm focus-visible:ring-terracotta-deep",
+    "bg-forest text-ivory hover:bg-forest-deep shadow-sm focus-visible:ring-forest",
   outline:
     "border border-forest/30 text-forest hover:bg-forest/5 focus-visible:ring-forest",
   ghost: "text-charcoal hover:bg-paper focus-visible:ring-forest",
@@ -27,9 +27,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3.5 text-sm rounded-full",
-  md: "h-11 px-5 text-sm font-medium rounded-full",
-  lg: "h-12 px-7 text-base font-medium rounded-full",
+  sm: "h-11 px-4 text-sm rounded-lg",
+  md: "h-11 px-5 text-sm font-medium rounded-lg",
+  lg: "h-12 px-7 text-base font-medium rounded-lg",
 };
 
 export interface ButtonProps

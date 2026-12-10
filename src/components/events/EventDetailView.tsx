@@ -144,7 +144,7 @@ export function EventDetailView({
               <div className="flex items-start gap-3">
                 <Calendar className="h-5 w-5 text-terracotta-deep shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  <p className="text-xs font-semibold r text-muted">
                     Date
                   </p>
                   <p className="mt-0.5 font-medium text-charcoal">
@@ -162,7 +162,7 @@ export function EventDetailView({
                 <div className="flex items-start gap-3">
                   <Clock className="h-5 w-5 text-terracotta-deep shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    <p className="text-xs font-semibold r text-muted">
                       Time
                     </p>
                     <p className="mt-0.5 font-medium text-charcoal">
@@ -176,7 +176,7 @@ export function EventDetailView({
                 <div className="flex items-start gap-3">
                   <MapPin className="h-5 w-5 text-terracotta-deep shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    <p className="text-xs font-semibold r text-muted">
                       Venue
                     </p>
                     <p className="mt-0.5 font-medium text-charcoal">
@@ -269,7 +269,7 @@ export function EventDetailView({
             {isPast ? (
               <section className="pt-4">
                 <div className="mb-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
+                  <p className="text-xs font-semibold  text-terracotta-deep">
                     Event Gallery
                   </p>
                   <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-forest-deep">

@@ -28,9 +28,6 @@ export function InstagramSection({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-              Instagram
-            </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-forest-deep">
               {settings.instagram.heading}
             </h2>
@@ -73,12 +70,12 @@ export function InstagramSection({
           </div>
         ) : (
           <div className="mt-10 rounded-3xl border border-sage/40 bg-ivory p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-5">
+            <div className="instagram-identity flex min-w-0 items-start gap-5">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-paper border border-sage/40">
                 <LogoIcon size={40} />
               </div>
-              <div>
-                <p className="font-display text-xl font-semibold text-forest-deep">
+              <div className="min-w-0">
+                <p className="break-words font-display text-xl font-semibold text-forest-deep">
                   {handle}
                 </p>
                 <p className="mt-1 text-sm text-muted max-w-md">

@@ -162,7 +162,7 @@ export function RegistrationDialog({
           </p>
 
           <div className="mt-6 inline-block rounded-2xl border border-sage/50 bg-white px-6 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+            <p className="text-[11px] font-semibold  text-muted">
               Reference Code
             </p>
             <p className="mt-1 font-mono text-xl font-bold tracking-widest text-forest-deep">

@@ -10,7 +10,7 @@ export default function GlobalError({
 }) {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center px-6 py-20 text-center bg-ivory">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
+      <p className="text-xs font-semibold  text-terracotta-deep">
         Something went wrong
       </p>
       <h1 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-forest-deep">

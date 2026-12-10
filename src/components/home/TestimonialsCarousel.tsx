@@ -41,9 +41,6 @@ export function TestimonialsCarousel({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">
-              Voices From the Circle
-            </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-forest-deep">
               Shared by Families &amp; Neighbors
             </h2>
@@ -138,7 +135,7 @@ export function TestimonialsCarousel({
                 aria-label={`Go to testimonial ${i + 1}`}
                 onClick={() => emblaApi?.scrollTo(i)}
                 className={cn(
-                  "h-2.5 rounded-full transition-all cursor-pointer",
+                  "h-2.5 rounded-full transition-colors cursor-pointer",
                   selectedIndex === i
                     ? "w-7 bg-forest"
                     : "w-2.5 bg-sage/60 hover:bg-sage"
