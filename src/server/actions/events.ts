@@ -11,6 +11,9 @@ function eventSaveError(message: string | undefined, fallback: string) {
   if (message?.includes("whatsapp_group_url") && /column|schema cache/i.test(message)) {
     return "The WhatsApp event field is not installed in the database yet. Apply the add_event_whatsapp_group_url migration, then save again.";
   }
+  if (message?.includes("CAPACITY_EXCEEDED")) {
+    return "Maximum attendees cannot be set below the number of already confirmed or attended participants.";
+  }
   return message || fallback;
 }
 
@@ -215,6 +218,15 @@ export async function duplicateEvent(id: string) {
 
 export async function deleteEvent(id: string) {
   const { supabase } = await requireEditor();
+
+  const { count, error: registrationError } = await supabase
+    .from("registrations")
+    .select("id", { count: "exact", head: true })
+    .eq("event_id", id);
+  if (registrationError) return { ok: false, message: "Unable to check event registration history. Please try again." };
+  if (count === null || count > 0) {
+    return { ok: false, message: "This event has registration history. Mark it completed instead of deleting it." };
+  }
 
   const { error } = await supabase.from("events").delete().eq("id", id);
   if (error) {

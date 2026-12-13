@@ -4,11 +4,28 @@ import { requireEditor } from "@/lib/auth/requireAdmin";
 import { revalidatePublic } from "@/lib/revalidate";
 import type { RegistrationStatus } from "@/types/database";
 
+const VALID_REGISTRATION_STATUSES = new Set<RegistrationStatus>([
+  "confirmed",
+  "waitlisted",
+  "cancelled",
+  "attended",
+]);
+
+function formatRegistrationActionError(message: string): string {
+  if (message.includes("CAPACITY_EXCEEDED")) {
+    return "Cannot confirm or mark attended because this event has already reached its maximum attendee capacity.";
+  }
+  return message;
+}
+
 export async function updateRegistrationStatus(
   id: string,
   status: RegistrationStatus
 ) {
   const { supabase } = await requireEditor();
+  if (!VALID_REGISTRATION_STATUSES.has(status)) {
+    return { ok: false, message: "Invalid registration status." };
+  }
 
   const { error } = await supabase
     .from("registrations")
@@ -16,7 +33,7 @@ export async function updateRegistrationStatus(
     .eq("id", id);
 
   if (error) {
-    return { ok: false, message: error.message };
+    return { ok: false, message: formatRegistrationActionError(error.message) };
   }
 
   revalidatePublic();
@@ -28,6 +45,9 @@ export async function bulkUpdateRegistrationStatus(
   status: RegistrationStatus
 ) {
   const { supabase } = await requireEditor();
+  if (!VALID_REGISTRATION_STATUSES.has(status)) {
+    return { ok: false, message: "Invalid registration status." };
+  }
   if (ids.length === 0) return { ok: true, message: "No rows selected." };
 
   const { error } = await supabase
@@ -36,7 +56,7 @@ export async function bulkUpdateRegistrationStatus(
     .in("id", ids);
 
   if (error) {
-    return { ok: false, message: error.message };
+    return { ok: false, message: formatRegistrationActionError(error.message) };
   }
 
   revalidatePublic();

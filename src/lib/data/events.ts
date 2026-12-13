@@ -1,5 +1,6 @@
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { getTodayIST } from "@/lib/utils/dates";
+import { sanitizePostgrestSearchTerm } from "@/lib/utils/safe-url";
 import type { EventImageRow, EventWithCategory } from "@/types/database";
 
 export async function getUpcomingEvents(options?: {
@@ -109,10 +110,12 @@ export async function searchEvents(params: {
       query = query.lte("event_date", params.to);
     }
     if (params.q && params.q.trim()) {
-      const term = params.q.trim().replace(/[%_,]/g, " ");
-      query = query.or(
-        `title.ilike.%${term}%,short_description.ilike.%${term}%,venue.ilike.%${term}%,location.ilike.%${term}%`
-      );
+      const term = sanitizePostgrestSearchTerm(params.q);
+      if (term) {
+        query = query.or(
+          `title.ilike.%${term}%,short_description.ilike.%${term}%,venue.ilike.%${term}%,location.ilike.%${term}%`
+        );
+      }
     }
 
     const { data, error } = await query;

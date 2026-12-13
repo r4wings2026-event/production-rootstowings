@@ -21,6 +21,7 @@ import { GalleryMasonry } from "@/components/gallery/GalleryMasonry";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { normalizeWhatsAppGroupUrl } from "@/lib/utils/whatsapp";
+import { safeWebUrl } from "@/lib/utils/safe-url";
 import { PLACEHOLDER_IMAGES } from "@/lib/constants";
 import {
   formatEventDate,
@@ -184,9 +185,9 @@ export function EventDetailView({
                     <p className="mt-0.5 font-medium text-charcoal">
                       {[event.venue, event.location].filter(Boolean).join(", ")}
                     </p>
-                    {event.map_url ? (
+                    {safeWebUrl(event.map_url) ? (
                       <a
-                        href={event.map_url}
+                        href={safeWebUrl(event.map_url)!}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-forest hover:underline"
@@ -339,7 +340,7 @@ export function EventDetailView({
                       variant="terracotta"
                       size="lg"
                       className="w-full"
-                      onClick={() => setDialogOpen(true)}
+                      onClick={(event) => { event.currentTarget.focus(); setDialogOpen(true); }}
                     >
                       {regStatus.state === "waitlist"
                         ? "Join Waitlist"

@@ -1,6 +1,10 @@
 import { z } from "zod";
 import type { RegistrationQuestion } from "@/types/database";
 import { normalizeWhatsAppGroupUrl } from "@/lib/utils/whatsapp";
+import { safeWebUrl } from "@/lib/utils/safe-url";
+
+const optionalTimestamp = z.union([z.iso.datetime({ offset: true }), z.literal("")]).nullable().optional();
+const optionalTime = z.union([z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, "Enter a valid time."), z.literal("")]).nullable().optional();
 
 export const newsletterSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address."),
@@ -42,13 +46,18 @@ export function buildRegistrationSchema(
         ? z.boolean().refine((v) => v === true, `${q.label} is required.`)
         : z.boolean().optional().default(false);
     } else if (q.type === "number") {
+      const numberAnswer = z.string().trim().max(100).refine(v => !v || (Number.isFinite(Number(v)) && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)), `${q.label} must be a number.`);
       answersShape[q.id] = q.required
-        ? z.string().trim().min(1, `${q.label} is required.`)
-        : z.string().trim().optional().default("");
+        ? numberAnswer.refine(v => v.length > 0, `${q.label} is required.`)
+        : numberAnswer.optional().default("");
+    } else if (q.type === "select") {
+      answersShape[q.id] = z.string().trim().max(4000)
+        .refine(v => (!v && !q.required) || (q.options || []).includes(v), `Choose a valid option for ${q.label}.`)
+        .optional().default("").refine(v => !q.required || v.length > 0, `${q.label} is required.`);
     } else {
       answersShape[q.id] = q.required
-        ? z.string().trim().min(1, `${q.label} is required.`)
-        : z.string().trim().optional().default("");
+        ? z.string().trim().min(1, `${q.label} is required.`).max(4000)
+        : z.string().trim().max(4000).optional().default("");
     }
   }
 
@@ -64,7 +73,8 @@ export function buildRegistrationSchema(
         .string()
         .trim()
         .min(7, "Please enter a valid phone number.")
-        .max(30, "Phone number is too long."),
+        .max(30, "Phone number is too long.")
+        .refine(v => /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 7 && v.replace(/\D/g, "").length <= 15, "Please enter a valid phone number."),
       attendees_count: z.coerce
         .number()
         .int()
@@ -81,8 +91,8 @@ export function buildRegistrationSchema(
             age: z.string().trim().max(20).optional().default(""),
           })
         )
-        .default([]),
-      answers: z.object(answersShape).default({}),
+        .max(20).default([]),
+      answers: z.object(answersShape).prefault({}),
       consent: z
         .boolean()
         .refine((v) => v === true, "Please accept the privacy policy to register."),
@@ -132,13 +142,13 @@ export const eventInputSchema = z.object({
   category_id: z.string().uuid().nullable().optional(),
   short_description: z.string().trim().max(400).default(""),
   description: z.string().default(""),
-  event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid event date is required."),
-  start_time: z.string().nullable().optional(),
-  end_time: z.string().nullable().optional(),
+  event_date: z.iso.date("Valid event date is required."),
+  start_time: optionalTime,
+  end_time: optionalTime,
   timezone: z.string().default("Asia/Kolkata"),
   venue: z.string().trim().max(200).default(""),
   location: z.string().trim().max(240).default(""),
-  map_url: z.string().trim().max(500).nullable().optional(),
+  map_url: z.string().trim().max(500).refine(v => !v || safeWebUrl(v) !== null, "Enter an http:// or https:// map link.").nullable().optional(),
   cover_image_path: z.string().trim().nullable().optional(),
   cover_image_alt: z.string().trim().max(240).default(""),
   activities: z.array(z.string().trim()).default([]),
@@ -153,15 +163,75 @@ export const eventInputSchema = z.object({
   organizer_email: z.string().trim().max(160).default(""),
   organizer_phone: z.string().trim().max(40).default(""),
   registration_enabled: z.boolean().default(true),
-  registration_opens_at: z.string().nullable().optional(),
-  registration_closes_at: z.string().nullable().optional(),
+  registration_opens_at: optionalTimestamp,
+  registration_closes_at: optionalTimestamp,
   max_attendees: z.number().int().positive().nullable().optional(),
   allow_waitlist: z.boolean().default(true),
   is_child_event: z.boolean().default(false),
   registration_questions: z.array(registrationQuestionSchema).default([]),
   status: z.enum(["draft", "published", "completed"]).default("draft"),
-  publish_at: z.string().nullable().optional(),
+  publish_at: optionalTimestamp,
   is_featured: z.boolean().default(false),
   seo_title: z.string().trim().max(160).nullable().optional(),
   seo_description: z.string().trim().max(320).nullable().optional(),
+}).superRefine((value, ctx) => {
+  if (value.registration_opens_at && value.registration_closes_at && Date.parse(value.registration_opens_at) >= Date.parse(value.registration_closes_at)) {
+    ctx.addIssue({code: "custom", path: ["registration_closes_at"], message: "Registration must close after it opens."});
+  }
+  if (value.start_time && value.end_time && value.end_time.slice(0, 5) <= value.start_time.slice(0, 5)) {
+    ctx.addIssue({code: "custom", path: ["end_time"], message: "End time must be after start time on the event date."});
+  }
 });
+
+export const instagramPostInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  image_path: z.string().trim().min(1, "Image is required.").max(500),
+  permalink: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => safeWebUrl(v) !== null, "Enter a valid http:// or https:// Instagram post URL.")
+    .transform((v) => safeWebUrl(v)!),
+  caption: z.string().trim().max(1000).default(""),
+  is_published: z.boolean().default(true),
+  sort_order: z.coerce.number().int().default(0),
+});
+
+export const adminRoleSchema = z.enum(["owner", "editor", "viewer"]);
+
+export const adminUserCreateSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Valid email is required.").max(254),
+  fullName: z.string().trim().max(120).default(""),
+  role: adminRoleSchema,
+});
+
+export const siteSettingKeySchema = z.enum([
+  "hero",
+  "purpose",
+  "about",
+  "mission",
+  "contact",
+  "social",
+  "cta",
+  "footer",
+  "privacy",
+  "seo",
+  "instagram",
+]);
+
+export function validateSiteSettingUrls(
+  key: z.infer<typeof siteSettingKeySchema>,
+  value: Record<string, unknown>
+): string | null {
+  const urlFields: Record<string, string[]> = {
+    social: ["instagram", "facebook", "youtube", "whatsapp"],
+    instagram: ["profileUrl"],
+  };
+  for (const field of urlFields[key] || []) {
+    const raw = value[field];
+    if (typeof raw === "string" && raw.trim() && safeWebUrl(raw) === null) {
+      return `Enter a valid http:// or https:// link for ${field}.`;
+    }
+  }
+  return null;
+}

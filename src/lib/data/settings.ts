@@ -1,5 +1,6 @@
 import { DEFAULT_SITE_SETTINGS } from "@/lib/data/defaults";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { safeWebUrl } from "@/lib/utils/safe-url";
 import type { SiteSettingsMap } from "@/types/database";
 
 export async function getSettings(): Promise<SiteSettingsMap> {
@@ -23,6 +24,11 @@ export async function getSettings(): Promise<SiteSettingsMap> {
         } as never;
       }
     }
+    merged.social.instagram = safeWebUrl(merged.social.instagram) || "";
+    merged.social.facebook = safeWebUrl(merged.social.facebook) || "";
+    merged.social.youtube = safeWebUrl(merged.social.youtube) || "";
+    merged.social.whatsapp = safeWebUrl(merged.social.whatsapp) || "";
+    merged.instagram.profileUrl = safeWebUrl(merged.instagram.profileUrl) || "";
     return merged;
   } catch {
     return DEFAULT_SITE_SETTINGS;

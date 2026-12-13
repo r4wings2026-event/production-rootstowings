@@ -159,6 +159,9 @@ function mapRegistrationError(errorMessage: string): string {
   if (errorMessage.includes("CONSENT_REQUIRED")) {
     return "Please accept the privacy policy to complete your registration.";
   }
+  if (errorMessage.includes("WHATSAPP_REGISTRATION")) {
+    return "Registration for this event is handled in its WhatsApp group.";
+  }
   return "We could not complete your registration right now. Please try again.";
 }
 

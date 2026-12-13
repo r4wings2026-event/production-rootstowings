@@ -5,6 +5,7 @@ import { LogoIcon } from "@/components/brand/Logo";
 import { DEFAULT_INSTAGRAM_HANDLE, DEFAULT_INSTAGRAM_URL } from "@/lib/constants";
 import type { InstagramFeedItem } from "@/lib/data/community";
 import { publicImageUrl } from "@/lib/utils/images";
+import { safeWebUrl } from "@/lib/utils/safe-url";
 import type { SiteSettingsMap } from "@/types/database";
 
 export function InstagramSection({
@@ -15,8 +16,8 @@ export function InstagramSection({
   settings: SiteSettingsMap;
 }) {
   const profileUrl =
-    settings.instagram.profileUrl ||
-    settings.social.instagram ||
+    safeWebUrl(settings.instagram.profileUrl) ||
+    safeWebUrl(settings.social.instagram) ||
     DEFAULT_INSTAGRAM_URL;
   const handle =
     settings.instagram.handle ||
@@ -53,7 +54,7 @@ export function InstagramSection({
             {items.map((item) => (
               <a
                 key={item.id}
-                href={item.permalink || profileUrl}
+                href={safeWebUrl(item.permalink) || profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative aspect-square overflow-hidden rounded-2xl border border-sage/35 bg-white shadow-sm"

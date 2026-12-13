@@ -9,6 +9,7 @@ import {
 } from "@/lib/data/events";
 import { publicImageUrl } from "@/lib/utils/images";
 import { sanitizeEditorialHtml } from "@/lib/utils/sanitize";
+import { serializeJsonLd } from "@/lib/utils/json-ld";
 
 export const revalidate = 60;
 
@@ -99,7 +100,7 @@ export default async function EventDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <EventDetailView
         event={event}

@@ -284,7 +284,7 @@ export function EventsListClient({
         onClose={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
         title="Delete Event"
-        message={`Are you sure you want to delete "${deleteTarget?.title}"? Existing registrations for this event will also be removed.`}
+        message={`Delete "${deleteTarget?.title}"? Events with registration history must be marked completed instead.`}
         confirmLabel="Delete Event"
         loading={deleting}
       />

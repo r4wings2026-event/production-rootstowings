@@ -17,15 +17,16 @@ export function ContactForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setPending(true);
     setFieldErrors({});
     try {
-      const fd = new FormData(e.currentTarget);
+      const fd = new FormData(form);
       const res = await submitContactMessage(null, fd);
       if (res.ok) {
         toast.success(res.message);
         setSubmitted(true);
-        e.currentTarget.reset();
+        form.reset();
       } else {
         if (res.fieldErrors) setFieldErrors(res.fieldErrors);
         toast.error(res.message);

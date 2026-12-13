@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { requireEditor } from "@/lib/auth/requireAdmin";
+import { getAdminContext } from "@/lib/auth/requireAdmin";
 import { revalidatePublic } from "@/lib/revalidate";
+import { inspectUploadImage, parseUploadMetadata } from "@/lib/utils/upload-image";
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",
@@ -14,7 +15,12 @@ const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(request: Request) {
   try {
-    const { supabase } = await requireEditor();
+    const context = await getAdminContext();
+    if (!context) return NextResponse.json({ error: "Sign in to upload photographs." }, { status: 401 });
+    if (context.role !== "owner" && context.role !== "editor") {
+      return NextResponse.json({ error: "Editor permissions are required." }, { status: 403 });
+    }
+    const { supabase } = context;
     const formData = await request.formData();
 
     const file = formData.get("file");
@@ -39,21 +45,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const purpose = String(formData.get("purpose") || "gallery");
-    const eventIdRaw = formData.get("eventId");
-    const eventId =
-      typeof eventIdRaw === "string" && eventIdRaw.trim() ? eventIdRaw.trim() : null;
-    const categoryIdRaw = formData.get("categoryId");
-    const categoryId =
-      typeof categoryIdRaw === "string" && categoryIdRaw.trim()
-        ? categoryIdRaw.trim()
-        : null;
-    const caption = String(formData.get("caption") || "").trim();
-    const altText = String(formData.get("altText") || "").trim();
-    const isPublished = String(formData.get("isPublished") || "false") === "true";
+    let metadataFields;
+    try {
+      metadataFields = parseUploadMetadata(formData);
+    } catch (error) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Invalid upload parameters." },
+        { status: 400 }
+      );
+    }
+    const { purpose, eventId, categoryId, caption, altText, isPublished } = metadataFields;
 
     const arrayBuffer = await file.arrayBuffer();
     const inputBuffer = Buffer.from(arrayBuffer);
+    try {
+      await inspectUploadImage(inputBuffer, file.type);
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid image." }, { status: 400 });
+    }
 
     const lgBuffer = await sharp(inputBuffer)
       .rotate()
@@ -155,9 +164,7 @@ export async function POST(request: Request) {
       height: meta.height || null,
       blurDataUrl,
     });
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Unexpected upload error.";
-    return NextResponse.json({ error: message }, { status: 403 });
+  } catch {
+    return NextResponse.json({ error: "Unable to upload this photograph. Please try again." }, { status: 500 });
   }
 }

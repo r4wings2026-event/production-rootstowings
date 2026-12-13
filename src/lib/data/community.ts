@@ -1,4 +1,5 @@
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { safeWebUrl } from "@/lib/utils/safe-url";
 import type {
   ImpactStatRow,
   InstagramPostRow,
@@ -105,7 +106,7 @@ export async function getInstagramFeed(): Promise<InstagramFeedItem[]> {
     return (data as InstagramPostRow[]).map((p) => ({
       id: p.id,
       imageUrl: p.image_path,
-      permalink: p.permalink,
+      permalink: safeWebUrl(p.permalink) || "",
       caption: p.caption,
     }));
   } catch {

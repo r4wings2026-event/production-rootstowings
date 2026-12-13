@@ -1,0 +1,11 @@
+import { webkit } from '@playwright/test';
+const browser=await webkit.launch();const page=await browser.newPage();
+page.on('pageerror',error=>console.log('PAGE_ERROR',error.message));
+page.on('request',request=>{if(request.method()==='POST')console.log('POST',new URL(request.url()).pathname);});
+await page.goto('http://127.0.0.1:3100');await page.waitForTimeout(700);await page.locator('#footer-newsletter-email').fill('newsletter-debug@example.invalid');
+console.log('VALID',await page.locator('#footer-newsletter-email').evaluate(e=>e.validity.valid));
+await fetch('http://127.0.0.1:54325/__control',{method:'POST',body:JSON.stringify({failure:true})});
+await page.getByRole('button',{name:'Subscribe',exact:true}).click();
+await page.waitForTimeout(1000);console.log('FORM',await page.locator('#footer-newsletter-email').inputValue());
+console.log('TOASTS',await page.locator('[data-sonner-toast]').allTextContents());
+await fetch('http://127.0.0.1:54325/__control',{method:'POST',body:JSON.stringify({failure:false})});await browser.close();

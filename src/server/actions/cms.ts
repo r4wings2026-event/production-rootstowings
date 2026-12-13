@@ -6,7 +6,15 @@ import { requireEditor, requireOwner } from "@/lib/auth/requireAdmin";
 import { revalidatePublic } from "@/lib/revalidate";
 import { createServiceSupabaseClient } from "@/lib/supabase/service";
 import { sanitizeEditorialHtml } from "@/lib/utils/sanitize";
+import { safeWebUrl } from "@/lib/utils/safe-url";
 import { toSlug } from "@/lib/utils/slug";
+import {
+  adminRoleSchema,
+  adminUserCreateSchema,
+  instagramPostInputSchema,
+  siteSettingKeySchema,
+  validateSiteSettingUrls,
+} from "@/lib/validation/schemas";
 import type { AdminRole } from "@/types/database";
 
 export async function saveSiteSetting(
@@ -15,17 +23,37 @@ export async function saveSiteSetting(
 ) {
   const { supabase, user } = await requireEditor();
 
+  const parsedKey = siteSettingKeySchema.safeParse(key);
+  if (!parsedKey.success || !value || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, message: "Invalid website content section." };
+  }
+
+  const urlError = validateSiteSettingUrls(parsedKey.data, value);
+  if (urlError) {
+    return { ok: false, message: urlError };
+  }
+
   const sanitized = structuredClone(value);
-  if (key === "about" && typeof sanitized.story === "string") {
+  if (parsedKey.data === "about" && typeof sanitized.story === "string") {
     sanitized.story = sanitizeEditorialHtml(sanitized.story);
   }
-  if (key === "privacy" && typeof sanitized.body === "string") {
+  if (parsedKey.data === "privacy" && typeof sanitized.body === "string") {
     sanitized.body = sanitizeEditorialHtml(sanitized.body);
+  }
+  if (parsedKey.data === "social") {
+    for (const field of ["instagram", "facebook", "youtube", "whatsapp"]) {
+      if (typeof sanitized[field] === "string") {
+        sanitized[field] = sanitized[field].trim() ? safeWebUrl(sanitized[field]) || "" : "";
+      }
+    }
+  }
+  if (parsedKey.data === "instagram" && typeof sanitized.profileUrl === "string") {
+    sanitized.profileUrl = sanitized.profileUrl.trim() ? safeWebUrl(sanitized.profileUrl) || "" : "";
   }
 
   const { error } = await supabase.from("site_settings").upsert(
     {
-      key,
+      key: parsedKey.data,
       value: sanitized,
       updated_by: user.id,
     },
@@ -235,18 +263,9 @@ export async function deleteImpactStat(id: string) {
   return { ok: true, message: "Statistic deleted." };
 }
 
-const instaSchema = z.object({
-  id: z.string().uuid().optional(),
-  image_path: z.string().trim().min(1, "Image is required."),
-  permalink: z.string().trim().url("Valid Instagram post URL is required."),
-  caption: z.string().trim().default(""),
-  is_published: z.boolean().default(true),
-  sort_order: z.coerce.number().int().default(0),
-});
-
 export async function saveInstagramPost(payload: unknown) {
   const { supabase } = await requireEditor();
-  const parsed = instaSchema.safeParse(payload);
+  const parsed = instagramPostInputSchema.safeParse(payload);
   if (!parsed.success) {
     return {
       ok: false,
@@ -331,12 +350,14 @@ export async function createAdminUser(payload: {
   role: AdminRole;
 }) {
   await requireOwner();
-  const email = payload.email.trim().toLowerCase();
-  const fullName = payload.fullName.trim();
-
-  if (!email || !email.includes("@")) {
-    return { ok: false, message: "Valid email is required." };
+  const parsed = adminUserCreateSchema.safeParse(payload);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message || "Valid administrator details are required.",
+    };
   }
+  const { email, fullName, role } = parsed.data;
 
   const service = createServiceSupabaseClient();
   const tempPassword = `${randomBytes(9).toString("base64url")}!9A`;
@@ -363,7 +384,7 @@ export async function createAdminUser(payload: {
         id: created.user.id,
         email,
         full_name: fullName,
-        role: payload.role,
+        role,
       },
       { onConflict: "id" }
     )
@@ -371,6 +392,7 @@ export async function createAdminUser(payload: {
     .single();
 
   if (dbErr) {
+    await service.auth.admin.deleteUser(created.user.id).catch(() => undefined);
     return { ok: false, message: dbErr.message };
   }
 
@@ -384,7 +406,11 @@ export async function createAdminUser(payload: {
 
 export async function updateAdminRole(id: string, role: AdminRole) {
   const { user } = await requireOwner();
-  if (id === user.id && role !== "owner") {
+  const parsedRole = adminRoleSchema.safeParse(role);
+  if (!parsedRole.success) {
+    return { ok: false, message: "Invalid administrator role." };
+  }
+  if (id === user.id && parsedRole.data !== "owner") {
     return {
       ok: false,
       message: "You cannot demote your own owner account.",
@@ -394,7 +420,7 @@ export async function updateAdminRole(id: string, role: AdminRole) {
   const service = createServiceSupabaseClient();
   const { error } = await service
     .from("admin_users")
-    .update({ role })
+    .update({ role: parsedRole.data })
     .eq("id", id);
 
   if (error) return { ok: false, message: error.message };

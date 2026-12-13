@@ -178,7 +178,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
         </div>
 
         <div className="mt-14 pt-8 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/70">
-          <p>
+          <p className="text-ivory/70">
             © {year} {settings.footer.copyrightName}. All rights reserved.
           </p>
           <div className="flex items-center gap-6">

@@ -69,3 +69,6 @@ Desktop.ini
 
 # Supabase CLI local cache
 /supabase/.temp/
+
+# Local agent output cache
+/.tokensave/

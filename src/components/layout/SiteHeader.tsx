@@ -122,7 +122,7 @@ export function SiteHeader() {
 
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
+              onClick={(event) => { event.currentTarget.focus(); setMenuOpen(true); }}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               className={cn(

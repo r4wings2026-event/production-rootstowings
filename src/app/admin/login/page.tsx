@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/FormInputs";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+import { safeAdminNextPath } from "@/lib/utils/safe-url";
 
 function LoginForm() {
   const router = useRouter();
@@ -37,10 +38,7 @@ function LoginForm() {
         return;
       }
       toast.success("Signed in successfully.");
-      const safeNext =
-        nextPath.startsWith("/admin") && !nextPath.startsWith("/admin/login")
-          ? nextPath
-          : "/admin";
+      const safeNext = safeAdminNextPath(nextPath);
       router.push(safeNext);
       router.refresh();
     } catch (err) {

@@ -1,15 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import type { RegistrationWithEvent } from "@/types/database";
-
-function csvCell(val: unknown): string {
-  let str = val === null || val === undefined ? "" : String(val);
-  // Prevent CSV formula injection
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
-  }
-  return `"${str.replace(/"/g, '""')}"`;
-}
+import { csvCell } from "@/lib/utils/csv";
+import { fetchAllRows } from "@/lib/utils/pagination";
 
 export async function GET(request: Request) {
   const { supabase } = await requireAdmin();
@@ -21,7 +14,8 @@ export async function GET(request: Request) {
   let query = supabase
     .from("registrations")
     .select("*, event:events(id, title, slug, event_date, max_attendees)")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
 
   if (eventId && eventId !== "all") {
     query = query.eq("event_id", eventId);
@@ -30,7 +24,7 @@ export async function GET(request: Request) {
     query = query.eq("status", status);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await fetchAllRows((from, to) => query.range(from, to));
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -95,6 +89,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
+      "Cache-Control": "private, no-store",
       "Content-Disposition": `attachment; filename="registrations-${new Date()
         .toISOString()
         .slice(0, 10)}.csv"`,
