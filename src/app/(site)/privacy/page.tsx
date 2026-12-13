@@ -15,7 +15,7 @@ export default async function PrivacyPage() {
   const cleanHtml = sanitizeEditorialHtml(settings.privacy.body);
 
   return (
-    <section className="py-16 sm:py-24 bg-ivory">
+    <section className="page-privacy py-16 sm:py-24 bg-ivory">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight text-forest-deep">
           {settings.privacy.title || "Privacy Policy"}
@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
         ) : null}
 
         <div
-          className="editorial-prose mt-10 rounded-3xl border border-sage/35 bg-white/80 p-7 sm:p-10 shadow-[var(--shadow-card)]"
+          className="editorial-prose privacy-document mt-10"
           dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
       </div>

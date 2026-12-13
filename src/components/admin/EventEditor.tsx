@@ -28,6 +28,7 @@ import { Input, Select, Textarea } from "@/components/ui/FormInputs";
 import { cn } from "@/lib/utils/cn";
 import { toSlug } from "@/lib/utils/slug";
 import { publicImageUrl } from "@/lib/utils/images";
+import { normalizeWhatsAppGroupUrl } from "@/lib/utils/whatsapp";
 import { formatEventDate, formatEventTimeRange } from "@/lib/utils/dates";
 import {
   createInlineCategory,
@@ -209,6 +210,9 @@ export function EventEditor({
   const [registrationInfo, setRegistrationInfo] = React.useState(
     event?.registration_info || ""
   );
+  const [whatsappGroupUrl, setWhatsappGroupUrl] = React.useState(
+    event?.whatsapp_group_url || ""
+  );
   const [organizerName, setOrganizerName] = React.useState(
     event?.organizer_name || ""
   );
@@ -293,6 +297,7 @@ export function EventEditor({
       highlights,
       who_can_attend: whoCanAttend,
       registration_info: registrationInfo,
+      whatsapp_group_url: whatsappGroupUrl.trim() || null,
       organizer_name: organizerName,
       organizer_email: organizerEmail,
       organizer_phone: organizerPhone,
@@ -779,6 +784,26 @@ export function EventEditor({
                   }}
                 />
               </div>
+
+              <Field
+                label="WhatsApp group invite link"
+                htmlFor="ev-whatsapp-group"
+                help="Paste this event's group invite link. Visitors will join that group for registration and payment instructions instead of using the website form. Leave blank to use website registration. The link will be public. Group joins do not create website registrations or mark payments as received."
+                error={whatsappGroupUrl.trim() && !normalizeWhatsAppGroupUrl(whatsappGroupUrl) ? "Use a group invite link starting with https://chat.whatsapp.com/." : undefined}
+              >
+                <Input
+                  id="ev-whatsapp-group"
+                  type="url"
+                  maxLength={500}
+                  disabled={disabled}
+                  value={whatsappGroupUrl}
+                  placeholder="https://chat.whatsapp.com/your-group-invite-code"
+                  onChange={(e) => {
+                    setWhatsappGroupUrl(e.target.value);
+                    markDirty();
+                  }}
+                />
+              </Field>
 
               <Field label="Registration Information Note" htmlFor="ev-reg-info">
                 <Textarea

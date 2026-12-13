@@ -198,7 +198,7 @@ export function SiteFooter({ settings }: { settings: SiteSettingsMap }) {
         </div>
       </div>
     <div className="photo-credits editorial-container" data-credits>
-        Photography stand-ins: <a href="https://commons.wikimedia.org/wiki/File:%D7%99%D7%93%D7%99%D7%99%D7%9D_%D7%A9%D7%9C_%D7%99%D7%9C%D7%93%D7%99%D7%9D_%D7%A2%D7%9C_%D7%99%D7%93_%D7%A9%D7%9C_%D7%A1%D7%91%D7%AA%D7%90.jpg">Hlmb</a> (CC BY-SA 4.0). Sapling photograph: <a href="/images/placeholders/CREDITS.md">Unsplash</a>. These are not photographs of club events.
+        Illustrative activity photography: <a href="/images/experiences/CREDITS.md">Pexels photographers and credits</a>. These images show example activities, not past Roots to Wings Club events. Additional archive image credits: <a href="/images/placeholders/CREDITS.md">photography sources</a>.
       </div></footer>
   );
 }

@@ -69,7 +69,7 @@ export function InstagramSection({
             ))}
           </div>
         ) : (
-          <div className="mt-10 rounded-3xl border border-sage/40 bg-ivory p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="journal-row mt-10 border-t border-sage/40 py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="instagram-identity flex min-w-0 items-start gap-5">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-paper border border-sage/40">
                 <LogoIcon size={40} />

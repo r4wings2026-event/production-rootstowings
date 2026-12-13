@@ -7,6 +7,7 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -41,47 +42,14 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Body scroll lock + Escape key + simple focus trap
-  React.useEffect(() => {
-    if (!menuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+  useModalFocus(menuOpen, menuSheetRef, () => setMenuOpen(false));
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        return;
-      }
-      if (e.key === "Tab" && menuSheetRef.current) {
-        const focusables = menuSheetRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [menuOpen, setMenuOpen]);
-
-  const overDarkHero = false;
+  const overDarkHero = pathname === "/" && !scrolled && !menuOpen;
 
   return (
     <>
       <header
+        data-cinematic={overDarkHero ? "true" : undefined}
         className={cn(
           "site-header sticky top-0 z-40 transition-colors duration-300",
           overDarkHero
@@ -115,6 +83,7 @@ export function SiteHeader() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
                     "text-sm font-medium transition-colors relative py-1",
                     overDarkHero
@@ -173,10 +142,11 @@ export function SiteHeader() {
       {menuOpen ? (
         <div
           ref={menuSheetRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-0 z-50 flex flex-col bg-ivory px-6 py-5 lg:hidden overflow-y-auto"
+          className="c-mobile-nav fixed inset-0 z-50 flex flex-col bg-ivory px-6 py-5 lg:hidden overflow-y-auto"
         >
           <div className="flex items-center justify-between">
             <Link href="/" onClick={() => setMenuOpen(false)}>
@@ -207,6 +177,7 @@ export function SiteHeader() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
                     "font-display text-3xl font-medium py-2.5 border-b border-sage/30 flex items-center justify-between transition-colors",
                     active ? "text-terracotta-deep" : "text-forest-deep"

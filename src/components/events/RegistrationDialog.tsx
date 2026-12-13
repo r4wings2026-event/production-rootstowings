@@ -191,7 +191,7 @@ export function RegistrationDialog({
           {serverError ? (
             <div
               role="alert"
-              className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+              className="rounded-2xl border border-error-border bg-error-soft px-4 py-3 text-sm text-error-ink"
             >
               {serverError}
             </div>

@@ -26,6 +26,7 @@ export function LogoIcon({
       aria-hidden="true"
     >
       {/* Roots & Trunk */}
+      <g className="emblem-roots">
       <path
         d="M17 56.5C24.5 55.5 29.5 52 32 46"
         stroke={strokeColor}
@@ -49,6 +50,7 @@ export function LogoIcon({
       />
 
       {/* Left Wing: 3 distinct rising leaf-feathers */}
+      </g><g className="emblem-wing-left">
       <path
         d="M29.5 33C22 27.5 14 21 8.5 13C16.5 16.5 24 23 30.5 30.5Z"
         fill={strokeColor}
@@ -65,6 +67,7 @@ export function LogoIcon({
       />
 
       {/* Right Wing: 3 distinct rising leaf-feathers */}
+      </g><g className="emblem-wing-right">
       <path
         d="M34.5 33C42 27.5 50 21 55.5 13C47.5 16.5 40 23 33.5 30.5Z"
         fill={strokeColor}
@@ -81,8 +84,10 @@ export function LogoIcon({
       />
 
       {/* Generational Connection */}
+      </g><g className="emblem-generations">
       <circle cx="27.5" cy="14" r="4.6" fill={accentColor} />
       <circle cx="37.8" cy="18" r="3.3" fill={accentColor} />
+      </g>
     </svg>
   );
 }

@@ -17,6 +17,8 @@ Welcome to the **Roots to Wings Content Studio** (`/admin`). Everything on the p
 3. Set **Date, Time & Venue** (plus an optional Google Maps link).
 4. Add **Activities**, **Highlights**, **Who Can Attend**, and **Organizer Contact** details.
 5. Configure **Registration Settings**:
+   - To register through WhatsApp, paste that event's **WhatsApp group invite link** (`https://chat.whatsapp.com/...`). The event page will show **Join WhatsApp to register** instead of the website form. Organizers share payment instructions and confirm bookings in the group. Joining or opening the link does not create a website registration or mark a payment as received.
+   - Leave the WhatsApp field blank to keep website registration. Enable/disable registration and registration dates still control whether visitors can join. Duplicating an event clears its WhatsApp link, so configure the new event's own group before publishing.
    - Toggle online registration on/off.
    - Set **Max Attendees** (leave blank for unlimited) and **Allow waitlist when full**.
    - Turn on **Child event (guardian registration mode)** when parents/guardians register on behalf of children — the public form will automatically ask for each participating child's name and age.

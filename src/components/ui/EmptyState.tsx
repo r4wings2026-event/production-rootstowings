@@ -30,7 +30,7 @@ export function EmptyState({
       )}
     >
       {icon ? (
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sage-soft/80 text-forest">
+        <div className="empty-state-icon mb-4 inline-flex h-8 w-8 items-center justify-center text-forest">
           {icon}
         </div>
       ) : null}

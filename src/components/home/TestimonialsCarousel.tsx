@@ -85,7 +85,7 @@ export function TestimonialsCarousel({
                   key={t.id}
                   className="pl-6 min-w-0 flex-[0_0_100%] md:flex-[0_0_50%]"
                 >
-                  <blockquote className="flex h-full flex-col justify-between rounded-3xl border border-sage/35 bg-paper/70 p-8 shadow-[var(--shadow-card)]">
+                  <blockquote className="community-quote flex h-full flex-col justify-between border-t border-sage/50 py-8">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <Quote className="h-7 w-7 text-terracotta" />
@@ -133,9 +133,10 @@ export function TestimonialsCarousel({
                 key={t.id}
                 type="button"
                 aria-label={`Go to testimonial ${i + 1}`}
+                aria-current={selectedIndex === i ? "true" : undefined}
                 onClick={() => emblaApi?.scrollTo(i)}
                 className={cn(
-                  "h-2.5 rounded-full transition-colors cursor-pointer",
+                  "testimonial-step rounded-lg transition-colors cursor-pointer",
                   selectedIndex === i
                     ? "w-7 bg-forest"
                     : "w-2.5 bg-sage/60 hover:bg-sage"

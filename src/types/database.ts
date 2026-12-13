@@ -71,6 +71,7 @@ export interface EventRow {
   highlights: string[];
   who_can_attend: string;
   registration_info: string;
+  whatsapp_group_url: string | null;
   organizer_name: string;
   organizer_email: string;
   organizer_phone: string;

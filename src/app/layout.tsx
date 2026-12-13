@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
 import "./globals.css";
+import "./cinematic.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

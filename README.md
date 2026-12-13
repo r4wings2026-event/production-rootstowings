@@ -10,12 +10,13 @@ A production-ready community website and private content studio built for **Root
 - **Bespoke Brand Identity**: Original SVG logo suite (horizontal, icon, monochrome dark/light, social avatar, and 16px-legible favicon), warm editorial palette (`#FAF7F0` ivory, `#294B3B` forest, `#A6B89B` sage, `#D9876A` terracotta, `#30352F` charcoal), and variable typography (`Fraunces` + `Plus Jakarta Sans`).
 - **Dynamic Public Website**: Sticky responsive header with accessible mobile sheet, Hero, Purpose, Audience Categories, Upcoming Events with instant category filtering, Masonry Memories Gallery with Lightbox, Animated Impact Statistics, Testimonials Carousel, Instagram Showcase, Contact Form, Newsletter Signup, and Privacy Policy.
 - **Transactional Event Registration**: Dynamic custom registration questions, child/parent-guardian participant mode, capacity limits, automatic waitlist fallback, case-insensitive duplicate email prevention, and 8-character reference codes enforced via a row-locking Postgres RPC.
+- **Optional WhatsApp Event Registration**: Configure a separate group invite in each event's admin settings. Visitors join that group for organizer-managed registration and payment instructions; link clicks do not create bookings or mark payments as received.
 - **Private Admin Content Studio (`/admin`)**: Role-based access (`owner`, `editor`, `viewer`), two-column event editor with Tiptap rich text, custom question builder, live preview, client+Sharp WebP image optimization pipeline, drag-and-drop photo ordering (`@dnd-kit`), attendee management with formula-safe CSV export, and full website content management without editing code.
 
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router, TypeScript, Server Actions, Route Handlers)
-- **Styling & Motion**: Tailwind CSS v4, Motion (`motion/react` with `prefers-reduced-motion` support)
+- **Styling & Motion**: Tailwind CSS v4, Astryx Core with its generated Neutral theme, GSAP/ScrollTrigger and Motion. Native scrolling and reduced-motion fallbacks keep content accessible.
 - **Backend**: Supabase (Postgres 17, Row Level Security, Auth, Storage `media` bucket)
 - **Media Processing**: Browser Canvas downscaling + Server-side `sharp` WebP resizing & blur placeholders
 
@@ -25,9 +26,12 @@ A production-ready community website and private content studio built for **Root
 docs/                   Setup, deployment, architecture, brand, and organizer guides
 public/
   brand/                SVG & rasterized PNG logo assets
-  images/placeholders/  Licensed Unsplash & editorial SVG fallback imagery + CREDITS.md
+  images/experiences/   Responsive activity photography + source/license credits
+  images/community/    Archived community stand-ins + source/license credits
+  images/placeholders/ Licensed Unsplash & editorial SVG fallbacks + credits
+  vendor/hairline/      Original vendor engine + MIT license
 scripts/                CLI scripts for migrations, admin creation, sample seeding, smoke tests
-supabase/migrations/    Ordered SQL migrations (0001_schema .. 0006_fk_indexes)
+supabase/migrations/    Ordered SQL migrations, including optional event WhatsApp links
 src/
   app/
     (site)/             Public website routes (/, /about, /events, /events/[slug], /impact, /gallery, /contact, /privacy)
@@ -42,7 +46,7 @@ src/
     gallery/            Editorial masonry grid + Lightbox
     home/               Homepage editorial sections
     layout/             SiteHeader, SiteFooter, NewsletterForm
-    motion/             Reduced-motion-aware FadeIn & CountUp primitives
+    motion/             Public motion coordinator and reduced-motion-aware primitives
     ui/                 Accessible Button, Badge, Card, Dialog, Field, FormInputs, EmptyState
   lib/
     auth/               Server-side role guards (requireAdmin, requireEditor, requireOwner)
@@ -53,13 +57,14 @@ src/
   server/actions/       Role-checked Server Actions with automatic public cache revalidation
   types/                TypeScript interfaces mirroring the Postgres schema
   proxy.ts              Next.js 16 Proxy guarding /admin/* routes
+  astryx-themes.ts       CLI-generated Astryx theme registration
 ```
 
 ## Quick Start
 
 1. **Install dependencies**
    ```bash
-   npm install
+   npm ci
    ```
 2. **Configure environment**
    Copy `.env.example` to `.env.local` and add your Supabase project credentials. See [docs/SETUP.md](docs/SETUP.md) for step-by-step instructions.
@@ -83,6 +88,7 @@ src/
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint across the project |
 | `npm run typecheck` | Generate Next.js route types and run `tsc --noEmit` |
+| `npm run test:whatsapp` | Validate event WhatsApp invite links (Node.js 22.13+ or 24) |
 | `npm run db:migrate` | Apply SQL files in `supabase/migrations/` via `SUPABASE_DB_URL` |
 | `npm run admin:create` | Create or update an authorized administrator account |
 | `npm run seed:sample` | Load clearly badged `[Sample]` development events, photos, and stats |
@@ -92,8 +98,10 @@ src/
 
 ## Documentation
 
+- [Repository Structure & GitHub Push Guide](docs/REPOSITORY.md)
 - [Setup Guide](docs/SETUP.md)
 - [Deployment Guide](docs/DEPLOYMENT.md)
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [Content & Organizer Guide](docs/CONTENT-GUIDE.md)
 - [Brand Identity Guide](docs/BRAND.md)
+- [Public Layout, Motion & Verification Report](docs/CINEMATIC-REDESIGN.md)

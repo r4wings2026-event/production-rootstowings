@@ -43,7 +43,7 @@ next-env.d.ts
 
 # Local design verification output
 .headroom-cache/
-.hallmark-*.log
+/.hallmark-*
 
 # Local agent tooling (shared design guidance lives in design.md and docs/)
 /.agents/
@@ -66,3 +66,6 @@ Desktop.ini
 /tmp/
 /temp/
 *.zip
+
+# Supabase CLI local cache
+/supabase/.temp/

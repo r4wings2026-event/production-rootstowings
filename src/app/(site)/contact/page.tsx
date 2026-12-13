@@ -16,7 +16,7 @@ export default async function ContactPage() {
   const settings = await getSettings();
 
   return (
-    <section className="py-16 sm:py-24 bg-ivory">
+    <section className="page-contact py-16 sm:py-24 bg-ivory">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight text-forest-deep">
@@ -29,7 +29,7 @@ export default async function ContactPage() {
 
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-3xl border border-sage/35 bg-paper/75 p-7 sm:p-8 space-y-6">
+            <div className="contact-details p-7 sm:p-8 space-y-6">
               <h2 className="font-display text-2xl font-semibold text-forest-deep">
                 Club Details
               </h2>
@@ -107,7 +107,7 @@ export default async function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-sage/35 bg-white p-7 sm:p-10 shadow-[var(--shadow-card)]">
+            <div className="contact-panel rounded-3xl border border-sage/35 bg-white p-7 sm:p-10 shadow-[var(--shadow-card)]">
               <h2 className="font-display text-2xl font-semibold text-forest-deep mb-6">
                 Send a Note
               </h2>

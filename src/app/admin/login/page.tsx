@@ -73,7 +73,7 @@ function LoginForm() {
         {errorParam === "unauthorized" ? (
           <div
             role="alert"
-            className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="mt-6 rounded-2xl border border-error-border bg-error-soft px-4 py-3 text-sm text-error-ink"
           >
             This account does not have administrator access. Please sign in with
             an authorized club administrator email.
@@ -83,7 +83,7 @@ function LoginForm() {
         {errorParam === "config" ? (
           <div
             role="alert"
-            className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="mt-6 rounded-2xl border border-warning-border bg-warning-soft px-4 py-3 text-sm text-warning-ink"
           >
             Supabase environment variables are not configured in{" "}
             <code>.env.local</code> yet. See <code>docs/SETUP.md</code>.
@@ -93,7 +93,7 @@ function LoginForm() {
         {errorMsg ? (
           <div
             role="alert"
-            className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="mt-6 rounded-2xl border border-error-border bg-error-soft px-4 py-3 text-sm text-error-ink"
           >
             {errorMsg}
           </div>

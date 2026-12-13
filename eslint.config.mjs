@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local assistant packages and review artifacts are not application code.
+    ".agents/**",
+    ".claude/**",
+    ".hallmark/**",
+    ".headroom-cache/**",
+    "public/vendor/**",
   ]),
 ]);
 

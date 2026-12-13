@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatEventDate } from "@/lib/utils/dates";
 import { publicImageUrl } from "@/lib/utils/images";
 import { cn } from "@/lib/utils/cn";
+import { motion, useReducedMotion } from "motion/react";
 import type { GalleryImageWithEvent } from "@/types/database";
 
 export function GalleryMasonry({
@@ -26,6 +27,7 @@ export function GalleryMasonry({
 }) {
   const [selectedEvent, setSelectedEvent] = React.useState<string>("all");
   const [lightboxIndex, setLightboxIndex] = React.useState<number>(-1);
+  const reduceMotion = useReducedMotion();
 
   const eventChips = React.useMemo(() => {
     const map = new Map<string, { slug: string; title: string }>();
@@ -82,6 +84,7 @@ export function GalleryMasonry({
           <button
             type="button"
             onClick={() => setSelectedEvent("all")}
+            aria-pressed={selectedEvent === "all"}
             className={cn(
               "rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
               selectedEvent === "all"
@@ -96,6 +99,7 @@ export function GalleryMasonry({
               key={ev.slug}
               type="button"
               onClick={() => setSelectedEvent(ev.slug)}
+              aria-pressed={selectedEvent === ev.slug}
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
                 selectedEvent === ev.slug
@@ -109,13 +113,17 @@ export function GalleryMasonry({
         </div>
       ) : null}
 
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
+      <div className="memory-grid columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
         {filtered.map((img, idx) => {
           const thumbSrc = publicImageUrl(img.thumb_path || img.storage_path);
           return (
-            <figure
+            <motion.figure
               key={img.id}
-              className="break-inside-avoid overflow-hidden rounded-3xl border border-sage/35 bg-white shadow-[var(--shadow-card)] group"
+              initial={false}
+              data-c-reveal
+              layout={reduceMotion ? false : "position"}
+              transition={{ duration: 0.22 }}
+              className="memory-frame break-inside-avoid group"
             >
               <button
                 type="button"
@@ -134,7 +142,7 @@ export function GalleryMasonry({
                     img.event?.title ||
                     "Roots to Wings memory"
                   }
-                  className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="w-full h-auto object-cover"
                   loading="lazy"
                 />
                 {img.is_sample ? (
@@ -145,7 +153,7 @@ export function GalleryMasonry({
               </button>
 
               {(img.event || img.caption) && (
-                <figcaption className="p-4 sm:p-5 space-y-1.5">
+                <figcaption className="py-4 space-y-1.5">
                   {img.event ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                       <span className="font-semibold text-forest">
@@ -165,7 +173,7 @@ export function GalleryMasonry({
                   ) : null}
                 </figcaption>
               )}
-            </figure>
+            </motion.figure>
           );
         })}
       </div>
@@ -176,6 +184,7 @@ export function GalleryMasonry({
         index={lightboxIndex}
         slides={slides}
         plugins={[Captions]}
+        animation={{ fade: reduceMotion ? 0 : 220, swipe: reduceMotion ? 0 : 300 }}
       />
     </div>
   );

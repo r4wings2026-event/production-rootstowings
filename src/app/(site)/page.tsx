@@ -41,7 +41,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <>
+    <div className="cinematic-home">
       <HeroSection hero={settings.hero} />
       <PurposeSection purpose={settings.purpose} />
       <AudiencesSection categories={homepageCategories} />
@@ -55,6 +55,6 @@ export default async function HomePage() {
       <TestimonialsCarousel testimonials={testimonials} />
       <InstagramSection items={instagramFeed} settings={settings} />
       <ClosingCtaSection cta={settings.cta} />
-    </>
+    </div>
   );
 }

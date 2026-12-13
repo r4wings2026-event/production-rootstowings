@@ -3,6 +3,7 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { useModalFocus } from "./useModalFocus";
 
 export function Dialog({
   open,
@@ -23,24 +24,7 @@ export function Dialog({
   const descId = React.useId();
   const panelRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    panelRef.current?.focus();
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, onClose]);
+  useModalFocus(open, panelRef, onClose);
 
   if (!open) return null;
 
@@ -53,7 +37,7 @@ export function Dialog({
       aria-describedby={description ? descId : undefined}
     >
       <div
-        className="fixed inset-0 bg-charcoal/55 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-charcoal/55"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -61,7 +45,7 @@ export function Dialog({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "relative z-10 w-full max-h-[90vh] overflow-y-auto rounded-3xl bg-ivory border border-sage/40 p-6 sm:p-8 shadow-2xl focus:outline-none",
+          "editorial-dialog relative z-10 w-full max-h-[90svh] overflow-y-auto rounded-xl bg-ivory border border-sage/40 p-6 sm:p-8 shadow-2xl",
           maxWidth
         )}
       >

@@ -7,6 +7,13 @@ import { toSlug } from "@/lib/utils/slug";
 import { eventInputSchema } from "@/lib/validation/schemas";
 import type { EventCategoryRow, EventStatus } from "@/types/database";
 
+function eventSaveError(message: string | undefined, fallback: string) {
+  if (message?.includes("whatsapp_group_url") && /column|schema cache/i.test(message)) {
+    return "The WhatsApp event field is not installed in the database yet. Apply the add_event_whatsapp_group_url migration, then save again.";
+  }
+  return message || fallback;
+}
+
 export async function saveEvent(payload: unknown) {
   const { supabase, user } = await requireEditor();
 
@@ -56,6 +63,7 @@ export async function saveEvent(payload: unknown) {
     highlights: data.highlights.filter(Boolean),
     who_can_attend: data.who_can_attend,
     registration_info: data.registration_info,
+    whatsapp_group_url: data.whatsapp_group_url,
     organizer_name: data.organizer_name,
     organizer_email: data.organizer_email,
     organizer_phone: data.organizer_phone,
@@ -86,7 +94,7 @@ export async function saveEvent(payload: unknown) {
     if (error || !updated) {
       return {
         ok: false,
-        message: error?.message || "Failed updating event.",
+        message: eventSaveError(error?.message, "Failed updating event."),
       };
     }
 
@@ -110,7 +118,7 @@ export async function saveEvent(payload: unknown) {
     if (error || !inserted) {
       return {
         ok: false,
-        message: error?.message || "Failed creating event.",
+        message: eventSaveError(error?.message, "Failed creating event."),
       };
     }
 
@@ -178,6 +186,8 @@ export async function duplicateEvent(id: string) {
       highlights: src.highlights,
       who_can_attend: src.who_can_attend,
       registration_info: src.registration_info,
+      // A duplicated event needs its own group; never reuse the original invite.
+      whatsapp_group_url: null,
       organizer_name: src.organizer_name,
       organizer_email: src.organizer_email,
       organizer_phone: src.organizer_phone,

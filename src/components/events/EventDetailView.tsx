@@ -19,7 +19,8 @@ import { RegistrationDialog } from "@/components/events/RegistrationDialog";
 import { ShareEventButton } from "@/components/events/ShareEventButton";
 import { GalleryMasonry } from "@/components/gallery/GalleryMasonry";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { normalizeWhatsAppGroupUrl } from "@/lib/utils/whatsapp";
 import { PLACEHOLDER_IMAGES } from "@/lib/constants";
 import {
   formatEventDate,
@@ -59,6 +60,7 @@ export function EventDetailView({
 
   const regStatus = getEventRegistrationStatus(event);
   const isPast = regStatus.state === "past";
+  const whatsappGroupUrl = normalizeWhatsAppGroupUrl(event.whatsapp_group_url);
   const coverSrc = publicImageUrl(
     event.cover_image_path,
     PLACEHOLDER_IMAGES.eventFallback
@@ -87,7 +89,7 @@ export function EventDetailView({
       {isPreview ? (
         <div className="bg-honey/40 border-b border-honey px-4 py-2.5 text-center text-sm font-medium text-charcoal">
           Admin Preview Mode — Status:{" "}
-          <span className="uppercase font-semibold">{event.status}</span>
+          <span className="font-semibold">{event.status}</span>
           {event.publish_at ? ` (Scheduled: ${event.publish_at})` : ""}
         </div>
       ) : null}
@@ -294,10 +296,10 @@ export function EventDetailView({
                   {regStatus.label}
                 </Badge>
                 <h2 className="mt-4 font-display text-2xl font-semibold text-forest-deep">
-                  Reserve Your Spot
+                  {whatsappGroupUrl ? "Join this event on WhatsApp" : "Reserve Your Spot"}
                 </h2>
 
-                {event.max_attendees ? (
+                {event.max_attendees && !whatsappGroupUrl ? (
                   <p className="mt-2 text-sm text-muted">
                     {regStatus.spotsRemaining && regStatus.spotsRemaining > 0
                       ? `${regStatus.spotsRemaining} of ${event.max_attendees} spots remaining`
@@ -313,8 +315,26 @@ export function EventDetailView({
                   </p>
                 ) : null}
 
+                {whatsappGroupUrl ? (
+                  <p className="mt-3 text-sm leading-relaxed text-charcoal/85">
+                    Join this event&apos;s WhatsApp group for registration and payment instructions.
+                    The organizer will confirm availability and your booking after payment.
+                  </p>
+                ) : null}
+
                 <div className="mt-6">
-                  {regStatus.canRegister && !isPreview ? (
+                  {regStatus.canRegister && !isPreview && whatsappGroupUrl ? (
+                    <ButtonLink
+                      href={whatsappGroupUrl}
+                      variant="primary"
+                      size="lg"
+                      className="w-full"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Join WhatsApp to register
+                    </ButtonLink>
+                  ) : regStatus.canRegister && !isPreview ? (
                     <Button
                       variant="terracotta"
                       size="lg"
@@ -339,7 +359,7 @@ export function EventDetailView({
                   )}
                 </div>
 
-                {event.is_child_event ? (
+                {event.is_child_event && !whatsappGroupUrl ? (
                   <p className="mt-3 text-xs text-muted">
                     Parents or guardians may register on behalf of children.
                   </p>
@@ -388,7 +408,7 @@ export function EventDetailView({
         </div>
       </div>
 
-      {!isPreview ? (
+      {!isPreview && !whatsappGroupUrl ? (
         <RegistrationDialog
           event={event}
           open={dialogOpen}

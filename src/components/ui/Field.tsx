@@ -18,6 +18,17 @@ export function Field({
   children: React.ReactNode;
   className?: string;
 }) {
+  const helpId = htmlFor ? `${htmlFor}-help` : undefined;
+  const errorId = htmlFor ? `${htmlFor}-error` : undefined;
+  const input = htmlFor && React.isValidElement<{
+    id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean; "aria-required"?: boolean;
+  }>(children) && children.props.id === htmlFor
+    ? React.cloneElement(children, {
+        "aria-describedby": [children.props["aria-describedby"], error ? errorId : help ? helpId : undefined].filter(Boolean).join(" ") || undefined,
+        "aria-invalid": Boolean(error) || children.props["aria-invalid"],
+        "aria-required": required || children.props["aria-required"],
+      })
+    : children;
   return (
     <div className={cn("space-y-1.5", className)}>
       <label
@@ -31,12 +42,12 @@ export function Field({
           </span>
         ) : null}
       </label>
-      {children}
+      {input}
       {help && !error ? (
-        <p className="text-xs text-muted">{help}</p>
+        <p id={helpId} className="text-xs text-muted">{help}</p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-red-700">
+        <p id={errorId} role="alert" className="text-xs font-medium text-red-700">
           {error}
         </p>
       ) : null}

@@ -9,6 +9,7 @@ import {
   newsletterSchema,
 } from "@/lib/validation/schemas";
 import type { EventRow } from "@/types/database";
+import { normalizeWhatsAppGroupUrl } from "@/lib/utils/whatsapp";
 
 export interface ActionResult<T = unknown> {
   ok: boolean;
@@ -204,6 +205,13 @@ export async function registerForEvent(
     return {
       ok: false,
       message: "This event could not be found or is no longer available.",
+    };
+  }
+
+  if (normalizeWhatsAppGroupUrl(event.whatsapp_group_url)) {
+    return {
+      ok: false,
+      message: "Registration for this event is handled in its WhatsApp group. Join the group from the event page for registration and payment instructions.",
     };
   }
 

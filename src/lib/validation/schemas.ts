@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { RegistrationQuestion } from "@/types/database";
+import { normalizeWhatsAppGroupUrl } from "@/lib/utils/whatsapp";
 
 export const newsletterSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address."),
@@ -144,6 +145,10 @@ export const eventInputSchema = z.object({
   highlights: z.array(z.string().trim()).default([]),
   who_can_attend: z.string().trim().max(500).default(""),
   registration_info: z.string().trim().max(500).default(""),
+  whatsapp_group_url: z.string().trim().max(500)
+    .refine(value => !value || normalizeWhatsAppGroupUrl(value) !== null, "Enter a WhatsApp group invite link starting with https://chat.whatsapp.com/.")
+    .nullable().optional()
+    .transform(value => value ? normalizeWhatsAppGroupUrl(value) : null),
   organizer_name: z.string().trim().max(120).default(""),
   organizer_email: z.string().trim().max(160).default(""),
   organizer_phone: z.string().trim().max(40).default(""),

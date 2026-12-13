@@ -44,3 +44,22 @@ The homepage Instagram section supports three graceful tiers without ever scrapi
 
 - **Registration Confirmation Emails**: Wire an email provider such as Resend inside `src/lib/notifications.ts` (`sendRegistrationNotification`).
 - **Paid Events**: `public.events` (`price_cents`, `currency`) and `public.registrations` (`payment_status`, `amount_cents`) already include schema columns for payment integration. Add checkout session creation in `src/server/actions/public.ts` (`registerForEvent`) when paid ticketing is introduced.
+## Event WhatsApp links
+
+Before deploying the WhatsApp registration feature, apply
+`supabase/migrations/20261213105014_add_event_whatsapp_group_url.sql` to the
+same Supabase project configured by `NEXT_PUBLIC_SUPABASE_URL`.
+Use the existing migration runner with the matching `SUPABASE_DB_URL`, or run
+that SQL file in the project's Supabase SQL editor. It adds an optional,
+validated `events.whatsapp_group_url` column without changing existing rows,
+registration tables, payment statuses, roles or RLS policies.
+
+Configure each event under **Admin > Events > Registration Settings > WhatsApp
+group invite link**. A valid link switches that event to WhatsApp registration;
+blank retains the website form. Registration enable/disable, opening/closing
+dates and event status still apply. The organizer manages payment and confirms
+the booking inside the group. Link clicks are not tracked as website registrations.
+
+Run `npm run test:whatsapp`, `npm run lint` and `npm run build` before release.
+The URL tests require Node.js 22.13+ or 24. Never use a real group invite or real
+registration for an automated fixture without the organizer's authorization.

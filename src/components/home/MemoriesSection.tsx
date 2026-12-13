@@ -9,7 +9,7 @@ export function MemoriesSection({
   images: GalleryImageWithEvent[];
 }) {
   return (
-    <section className="memories-section py-20 sm:py-24 bg-paper/65 border-t border-sage/25">
+    <section className={`memories-section py-20 sm:py-24 bg-paper/65 border-t border-sage/25${images.length === 0 ? " has-empty-journal" : ""}`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">

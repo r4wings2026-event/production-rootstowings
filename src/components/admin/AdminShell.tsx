@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils/cn";
 import { logoutAdmin } from "@/server/actions/admin-auth";
 import type { AdminRole } from "@/types/database";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
@@ -52,6 +53,8 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const drawerRef = React.useRef<HTMLElement>(null);
+  useModalFocus(drawerOpen, drawerRef, () => setDrawerOpen(false));
 
   const items = React.useMemo(() => {
     if (role === "owner") {
@@ -136,7 +139,7 @@ export function AdminShell({
             className="fixed inset-0 bg-charcoal/50"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl">
+          <aside ref={drawerRef} role="dialog" aria-modal="true" aria-label="Organizer navigation" tabIndex={-1} className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl">
             {sidebarContent}
           </aside>
         </div>
@@ -150,6 +153,7 @@ export function AdminShell({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open admin menu"
+              aria-expanded={drawerOpen}
               className="lg:hidden rounded-xl p-2 text-forest hover:bg-paper cursor-pointer shrink-0"
             >
               <Menu className="h-5 w-5" />
